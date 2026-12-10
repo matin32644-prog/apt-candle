@@ -67,7 +67,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 #tab-timing ul{margin:6px 0 0;padding-left:20px}#tab-timing li{margin:3px 0;line-height:1.6}
 #tab-timing .grid th,#tab-timing .grid td{text-align:center;vertical-align:top;padding:7px 6px;white-space:normal}
 #tab-timing .grid th small,#tab-timing .grid td small,#tab-timing .grid td span{display:block;font-size:11px;color:var(--sub);font-weight:400}
-#tab-timing .grid td small{white-space:nowrap}#tab-timing .grid td b{font-size:15px}#tab-timing .grid td.rn{text-align:left;min-width:150px}
+#tab-timing .grid td:not(.rn) small{white-space:nowrap}#tab-timing .grid td.rn small{max-width:190px}#tab-timing .grid td b{font-size:15px}#tab-timing .grid td.rn{text-align:left;min-width:150px}
 #tab-timing td.good{background:rgba(229,72,77,.09)}#tab-timing td.good b{color:var(--up)}
 #tab-timing td.bad{background:rgba(59,130,246,.10)}#tab-timing td.bad b{color:var(--dn)}
 #tab-timing td.na{color:var(--sub);font-size:12px}
@@ -152,7 +152,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 <p><b>캔들 만드는 법</b> 지수는 한 주에 값이 하나라서 주봉은 시가 = 지난주 지수, 종가 = 이번 주 지수입니다(꼬리 없음). 월·분기·연봉은 시가 = 직전 봉 종가, 고가·저가 = 그 기간 주간 지수의 최고·최저, 종가 = 기간 마지막 주 지수입니다. 이동평균은 봉 종가 기준으로 약 6개월·1년·3년 길이(주봉 26·52·156, 월봉 6·12·36, 분기봉 2·4·12, 연봉 3·5)입니다.</p>
 <p><b>속보치</b> 통계자료실 엑셀은 보도 뒤 며칠 늦게 올라옵니다. 그 사이 새 주는 보도자료 붙임 표(시도·수도권·4대광역시)의 주간 변동률과 올해 누계로 지수를 이어 붙이고 주황 «속보»로 표시합니다. 엑셀이 올라오면 정확한 값으로 바뀝니다. 보도자료 표에 없는 지역(강원·충청·호남·영남 시군 등)은 엑셀이 올라올 때 한꺼번에 들어옵니다.</p>
 <p><b>매크로</b> 한국은행 ECOS. 기준금리(바뀐 날짜 그대로, 계단선) · 예금은행 주택담보대출 금리(신규취급액, 월) · M2(평잔·계절조정, 월) · 예금취급기관 가계대출 잔액(월말). M2와 가계대출은 잔액이 늘기만 해서 전년 같은 달 대비 증가율로 그렸습니다. 월 통계는 그 달 값이 봉의 마지막 주 달에 붙습니다(관측 월 기준이라 실제 발표는 1~2달 늦습니다). 같은 칸에 그려져도 원인과 결과를 뜻하지는 않습니다.</p>
-<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-10 16:33 KST.</p>
+<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-10 16:34 KST.</p>
 </div>
 </section>
 <section id="tab-timing" hidden>
@@ -219,7 +219,7 @@ const cls = x => x == null || isNaN(x) || Math.abs(x) < 0.005 ? "fl" : x > 0 ? "
 
 async function load(k) {
   if (!CACHE[k]) {
-    const r = await fetch("data_" + k + ".json?v=20261207p1633");
+    const r = await fetch("data_" + k + ".json?v=20261207p1634");
     if (!r.ok) throw new Error("data_" + k + ".json " + r.status);
     const d = await r.json();
     d.r.forEach(x => {
@@ -568,7 +568,7 @@ function timingNow() {
   }
   $("tnow").innerHTML = h; $("tnow").className = on ? "on" : ""; $("tabnow").textContent = tab;
 }
-fetch("macro.json?v=20261207p1633").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); }).catch(() => {});
+fetch("macro.json?v=20261207p1634").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); }).catch(() => {});
 try { mkChart(); setKind(S.k).catch(e => { $("lg").innerHTML = "<span class='err'>데이터를 못 읽었습니다: " + e.message + "</span>"; }); }
 catch (e) { $("lg").innerHTML = "<span class='err'>차트를 못 그렸습니다: " + e.message + "</span>"; }
 </script>
