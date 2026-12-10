@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 <body>
 <main>
 <h1>아파트 지수 캔들</h1>
-<p class="lead">한국부동산원 주간 아파트 매매·전세가격지수, 2012년 5월 7일 주부터 <span id="asof">…</span>까지 전 지역(236곳)을 캔들로 그렸습니다.</p>
+<p class="lead">한국부동산원 주간 아파트 매매·전세가격지수, 2012년 5월 7일 주부터 <span id="asof">…</span>까지 전 지역(236곳)을 캔들로 그렸습니다. <a href="timing.html" style="color:inherit;font-weight:600">📌 매수 타점 검증 보기</a></p>
 
 <div class="card">
   <div class="bar"><span class="lab">종류</span>
@@ -95,6 +95,8 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
   <div class="bar"><span class="lab">매크로</span>
     <button class="chip" data-mx="r" aria-pressed="true">금리</button>
     <button class="chip" data-mx="l" aria-pressed="true">유동성·대출</button>
+    <span class="lab" style="margin-left:8px">타점</span>
+    <button class="chip" id="tpb" aria-pressed="true">첫 금리 인하</button>
   </div>
 </div>
 
@@ -130,7 +132,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 <p><b>캔들 만드는 법</b> 지수는 한 주에 값이 하나라서 주봉은 시가 = 지난주 지수, 종가 = 이번 주 지수입니다(꼬리 없음). 월·분기·연봉은 시가 = 직전 봉 종가, 고가·저가 = 그 기간 주간 지수의 최고·최저, 종가 = 기간 마지막 주 지수입니다. 이동평균은 봉 종가 기준으로 약 6개월·1년·3년 길이(주봉 26·52·156, 월봉 6·12·36, 분기봉 2·4·12, 연봉 3·5)입니다.</p>
 <p><b>속보치</b> 통계자료실 엑셀은 보도 뒤 며칠 늦게 올라옵니다. 그 사이 새 주는 보도자료 붙임 표(시도·수도권·4대광역시)의 주간 변동률과 올해 누계로 지수를 이어 붙이고 주황 «속보»로 표시합니다. 엑셀이 올라오면 정확한 값으로 바뀝니다. 보도자료 표에 없는 지역(강원·충청·호남·영남 시군 등)은 엑셀이 올라올 때 한꺼번에 들어옵니다.</p>
 <p><b>매크로</b> 한국은행 ECOS. 기준금리(바뀐 날짜 그대로, 계단선) · 예금은행 주택담보대출 금리(신규취급액, 월) · M2(평잔·계절조정, 월) · 예금취급기관 가계대출 잔액(월말). M2와 가계대출은 잔액이 늘기만 해서 전년 같은 달 대비 증가율로 그렸습니다. 월 통계는 그 달 값이 봉의 마지막 주 달에 붙습니다(관측 월 기준이라 실제 발표는 1~2달 늦습니다). 같은 칸에 그려져도 원인과 결과를 뜻하지는 않습니다.</p>
-<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-10 16:03 KST.</p>
+<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-10 16:23 KST.</p>
 </div>
 </main>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -142,7 +144,7 @@ const MAN = {W: ["6개월", "1년", "3년"], M: ["6개월", "1년", "3년"], Q: 
 const KN = {sale: "매매", jeonse: "전세"};
 const P = new URLSearchParams(location.search);
 const S = {k: P.get("k") || "sale", tf: P.get("tf") || "M", rg: +(P.get("rg") || 0), log: P.get("log") === "1", ma: P.get("ma") !== "0",
-           r: P.get("r") || localStorage.getItem("apt_r") || "서울", mx: P.has("mx") ? P.get("mx") : "rl"};
+           r: P.get("r") || localStorage.getItem("apt_r") || "서울", mx: P.has("mx") ? P.get("mx") : "rl", tp: P.get("tp") !== "0"};
 let MX = null, cr = null, cl = null, xs = {};
 const CACHE = {};
 let D = null, R = null, chart, cs, hs, mas = [];
@@ -153,7 +155,7 @@ const cls = x => x == null || isNaN(x) || Math.abs(x) < 0.005 ? "fl" : x > 0 ? "
 
 async function load(k) {
   if (!CACHE[k]) {
-    const r = await fetch("data_" + k + ".json?v=20261207p1603");
+    const r = await fetch("data_" + k + ".json?v=20261207p1623");
     if (!r.ok) throw new Error("data_" + k + ".json " + r.status);
     const d = await r.json();
     d.r.forEach(x => {
@@ -302,7 +304,24 @@ function draw(fit) {
   }));
   hs.setData(CD.map(c => ({time: c.time, value: c.pct, color: Math.abs(c.pct) < 0.0005 ? fl : c.pct > 0 ? up : dn})));
   const last = CD[CD.length - 1];
-  cs.setMarkers(last && last.prov ? [{time: last.time, position: "aboveBar", color: css("--prov"), shape: "circle", text: "속보"}] : []);
+  const mk = last && last.prov ? [{time: last.time, position: "aboveBar", color: css("--prov"), shape: "circle", text: "속보"}] : [];
+  // 타점: 직전 12개월 인하가 없던 상태의 기준금리 인하(timing.html R3). 그 날이 든 봉 아래 화살표
+  if (S.tp && MX) {
+    let lastCut = null, prev = null;
+    MX.base.forEach(([t, v]) => {
+      if (prev != null && v < prev) {
+        const gap = lastCut ? (new Date(t) - new Date(lastCut)) / 864e5 : 1e9;
+        if (gap > 365) {
+          const c = S.tf === "W" ? CD.find(x => x.time >= t) : CD.find(x => x.time === key(t, S.tf));
+          if (c) mk.push({time: c.time, position: "belowBar", color: css("--up"), shape: "arrowUp", text: "첫 인하"});
+        }
+        lastCut = t;
+      }
+      prev = v;
+    });
+  }
+  mk.sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0);
+  cs.setMarkers(mk);
   MAS = (MA[S.tf] || []).map(n => sma(CD, n));
   mas.forEach((m, j) => m.setData(S.ma && MAS[j] ? MAS[j] : []));
   chart.priceScale("right").applyOptions({mode: S.log ? 1 : 0});
@@ -413,13 +432,14 @@ function pressed() {
   document.querySelectorAll("#quick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === S.r));
   $("logb").setAttribute("aria-pressed", S.log); $("mab").setAttribute("aria-pressed", S.ma);
   document.querySelectorAll("[data-mx]").forEach(b => b.setAttribute("aria-pressed", S.mx.includes(b.dataset.mx)));
+  $("tpb").setAttribute("aria-pressed", S.tp);
   $("sel").value = S.r;
 }
 
 function url() {
   const p = new URLSearchParams();
   p.set("r", S.r); if (S.k !== "sale") p.set("k", S.k); if (S.tf !== "M") p.set("tf", S.tf); if (S.rg) p.set("rg", S.rg);
-  if (S.log) p.set("log", "1"); if (!S.ma) p.set("ma", "0"); if (S.mx !== "rl") p.set("mx", S.mx);
+  if (S.log) p.set("log", "1"); if (!S.ma) p.set("ma", "0"); if (S.mx !== "rl") p.set("mx", S.mx); if (!S.tp) p.set("tp", "0");
   history.replaceState(null, "", "?" + p.toString());
   localStorage.setItem("apt_r", S.r);
 }
@@ -440,6 +460,7 @@ document.querySelectorAll("[data-tf]").forEach(b => b.onclick = () => { S.tf = b
 document.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { S.rg = +b.dataset.rg; pressed(); range(); url(); });
 $("logb").onclick = () => { S.log = !S.log; render(false); };
 $("mab").onclick = () => { S.ma = !S.ma; render(false); };
+$("tpb").onclick = () => { S.tp = !S.tp; render(false); };
 document.querySelectorAll("[data-mx]").forEach(b => b.onclick = () => {
   const k = b.dataset.mx; S.mx = S.mx.includes(k) ? S.mx.replace(k, "") : S.mx + k; pressed(); drawMacro(); url(); });
 $("sel").onchange = e => pick(e.target.value);
@@ -447,7 +468,7 @@ $("q").onchange = e => { const x = D.byN[e.target.value] || D.r.find(y => y.n.in
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   [chart, cr, cl].forEach(x => x && x.remove()); chart = cr = cl = null; mas = []; xs = {}; mkChart(); if (R) draw(false); });
-fetch("macro.json?v=20261207p1603").then(r => r.ok ? r.json() : null).then(j => { MX = j; if (MX && CD.length) drawMacro(); }).catch(() => {});
+fetch("macro.json?v=20261207p1623").then(r => r.ok ? r.json() : null).then(j => { MX = j; if (MX && R) draw(false); }).catch(() => {});
 try { mkChart(); setKind(S.k).catch(e => { $("lg").innerHTML = "<span class='err'>데이터를 못 읽었습니다: " + e.message + "</span>"; }); }
 catch (e) { $("lg").innerHTML = "<span class='err'>차트를 못 그렸습니다: " + e.message + "</span>"; }
 </script>
