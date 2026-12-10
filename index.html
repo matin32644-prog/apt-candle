@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아파트 지수 캔들</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111827">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#111827;--sub:#6b7280;--line:#e5e7eb;--grid:#eef0f3;--up:#e5484d;--dn:#3b82f6;--flat:#9ca3af;--chip:#eef0f3;--chip-on:#111827;--chip-on-ink:#fff;--m1:#d97706;--m2:#7c3aed;--m3:#0e7490;--prov:#f59e0b}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#141a24;--ink:#e5e7eb;--sub:#9ca3af;--line:#232b38;--grid:#1b2230;--chip:#1f2733;--chip-on:#e5e7eb;--chip-on-ink:#0b0f17;--flat:#6b7280;--m1:#fbbf24;--m2:#a78bfa;--m3:#22d3ee}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 2px 2px;letter-spacing:-.3px}
+.lead{font-size:13px;color:var(--sub);margin:0 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.bar .lab{font-size:12px;color:var(--sub);margin-right:2px;min-width:30px}
+.chip{border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);font-weight:600}
+select,input[type=search]{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:0;border-radius:10px;padding:7px 10px;max-width:100%}
+select{min-width:210px}
+input[type=search]{width:150px}
+.top{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
+.big .k{font-size:13px;color:var(--sub)}
+.big .v{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.15;font-variant-numeric:tabular-nums}
+.big .v i{font-size:16px;font-style:normal;font-weight:600;margin-left:6px;letter-spacing:0}
+.minis{display:flex;flex-wrap:wrap;gap:8px}
+.mini{background:var(--chip);border-radius:10px;padding:7px 11px;min-width:92px}
+.mini span{display:block;font-size:12px;color:var(--sub)}
+.mini b{font-size:18px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.mini small{display:block;font-size:11px;color:var(--sub)}
+.up{color:var(--up)}.dn{color:var(--dn)}.fl{color:var(--sub)}
+.note{font-size:12px;color:var(--sub);margin:8px 0 0}
+.note .pv{color:var(--prov);font-weight:600}
+.legend{font-size:13px;min-height:20px;color:var(--sub);margin:2px 2px 6px;font-variant-numeric:tabular-nums}
+.legend b{color:var(--ink);font-weight:600}
+.legend .ma{white-space:nowrap;margin-left:8px}
+.legend .ma i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:3px}
+#chart{height:430px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--sub);font-weight:500;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr.sel td{background:var(--chip);font-weight:600}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:var(--chip)}
+.tw{overflow-x:auto}
+h2{font-size:15px;margin:0 0 8px}
+h2 small{font-weight:400;color:var(--sub);font-size:12px;margin-left:6px}
+details summary{cursor:pointer;font-size:14px;font-weight:600}
+.foot{font-size:12px;color:var(--sub);margin:14px 2px 28px;line-height:1.7}
+.foot p{margin:0 0 6px}
+.err{color:#dc2626;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>아파트 지수 캔들</h1>
+<p class="lead">한국부동산원 주간 아파트 매매·전세가격지수, 2012년 5월 7일 주부터 <span id="asof">…</span>까지 전 지역(236곳)을 캔들로 그렸습니다.</p>
+
+<div class="card">
+  <div class="bar"><span class="lab">종류</span>
+    <button class="chip" data-k="sale" aria-pressed="true">매매</button>
+    <button class="chip" data-k="jeonse" aria-pressed="false">전세</button>
+  </div>
+  <div class="bar"><span class="lab">지역</span>
+    <select id="sel" aria-label="지역 고르기"></select>
+    <input id="q" type="search" list="dl" placeholder="지역 검색" aria-label="지역 검색">
+    <datalist id="dl"></datalist>
+  </div>
+  <div class="bar" id="quick"><span class="lab">바로</span></div>
+  <div class="bar"><span class="lab">봉</span>
+    <button class="chip" data-tf="W" aria-pressed="false">주봉</button>
+    <button class="chip" data-tf="M" aria-pressed="true">월봉</button>
+    <button class="chip" data-tf="Q" aria-pressed="false">분기봉</button>
+    <button class="chip" data-tf="Y" aria-pressed="false">연봉</button>
+  </div>
+  <div class="bar"><span class="lab">기간</span>
+    <button class="chip" data-rg="1" aria-pressed="false">1년</button>
+    <button class="chip" data-rg="3" aria-pressed="false">3년</button>
+    <button class="chip" data-rg="5" aria-pressed="false">5년</button>
+    <button class="chip" data-rg="10" aria-pressed="false">10년</button>
+    <button class="chip" data-rg="0" aria-pressed="true">전체</button>
+    <span class="lab" style="margin-left:8px">눈금</span>
+    <button class="chip" id="logb" aria-pressed="false">로그</button>
+    <button class="chip" id="mab" aria-pressed="true">이동평균</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="top">
+    <div class="big"><div class="k" id="rname">…</div><div class="v" id="rnow">…</div></div>
+    <div class="minis" id="minis"></div>
+  </div>
+  <p class="note" id="rnote"></p>
+</div>
+
+<div class="card">
+  <div class="legend" id="lg">&nbsp;</div>
+  <div id="chart"></div>
+  <p class="note">빨강 = 오른 봉, 파랑 = 내린 봉. 아래 막대 = 봉 하나의 변동률(%).</p>
+</div>
+
+<div class="card">
+  <h2 id="sibt">같은 권역 최근 6주 변동률</h2>
+  <div class="tw"><table id="sib"></table></div>
+  <p class="note">줄을 누르면 그 지역으로 바뀝니다. 단위 %, 올해 누계는 지난해 마지막 주 대비.</p>
+</div>
+
+<div class="card">
+  <details><summary>캔들 표로 보기 (최근 24개)</summary><div class="tw" style="margin-top:8px"><table id="ctab"></table></div></details>
+</div>
+
+<div class="foot">
+<p><b>출처</b> 한국부동산원 R-ONE 통계자료실 «주택가격동향조사 주간 아파트동향»(지수 원자료). 2013년 1월 KB국민은행에서 부동산원으로 넘어왔고, 2012년 5월 7일 주부터는 시범조사 시계열입니다.</p>
+<p><b>캔들 만드는 법</b> 지수는 한 주에 값이 하나라서 주봉은 시가 = 지난주 지수, 종가 = 이번 주 지수입니다(꼬리 없음). 월·분기·연봉은 시가 = 직전 봉 종가, 고가·저가 = 그 기간 주간 지수의 최고·최저, 종가 = 기간 마지막 주 지수입니다. 이동평균은 봉 종가 기준으로 약 6개월·1년·3년 길이(주봉 26·52·156, 월봉 6·12·36, 분기봉 2·4·12, 연봉 3·5)입니다.</p>
+<p><b>속보치</b> 통계자료실 엑셀은 보도 뒤 며칠 늦게 올라옵니다. 그 사이 새 주는 보도자료 붙임 표(시도·수도권·4대광역시)의 주간 변동률과 올해 누계로 지수를 이어 붙이고 주황 «속보»로 표시합니다. 엑셀이 올라오면 정확한 값으로 바뀝니다. 보도자료 표에 없는 지역(강원·충청·호남·영남 시군 등)은 엑셀이 올라올 때 한꺼번에 들어옵니다.</p>
+<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-10 15:23 KST.</p>
+</div>
+</main>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+"use strict";
+const QUICK = ["전국", "서울", "서울 동남권", "서울 강동구", "서울 송파구", "서울 강남구", "서울 서초구", "서울 성북구", "경기", "경기 성남시 분당구"];
+const MA = {W: [26, 52, 156], M: [6, 12, 36], Q: [2, 4, 12], Y: [3, 5]};
+const MAN = {W: ["6개월", "1년", "3년"], M: ["6개월", "1년", "3년"], Q: ["6개월", "1년", "3년"], Y: ["3년", "5년"]};
+const KN = {sale: "매매", jeonse: "전세"};
+const P = new URLSearchParams(location.search);
+const S = {k: P.get("k") || "sale", tf: P.get("tf") || "M", rg: +(P.get("rg") || 0), log: P.get("log") === "1", ma: P.get("ma") !== "0",
+           r: P.get("r") || localStorage.getItem("apt_r") || "서울"};
+const CACHE = {};
+let D = null, R = null, chart, cs, hs, mas = [];
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f2 = x => x == null || isNaN(x) ? "–" : Math.abs(x) < 0.005 ? "0.00" : (x > 0 ? "+" : "") + x.toFixed(2);
+const cls = x => x == null || isNaN(x) || Math.abs(x) < 0.005 ? "fl" : x > 0 ? "up" : "dn";
+
+async function load(k) {
+  if (!CACHE[k]) {
+    const r = await fetch("data_" + k + ".json?v=20261207p1523");
+    if (!r.ok) throw new Error("data_" + k + ".json " + r.status);
+    const d = await r.json();
+    d.r.forEach(x => {
+      const a = new Array(x.v.length); let q = 0;
+      for (let i = 0; i < x.v.length; i++) { q = i ? q + x.v[i] : x.v[0]; a[i] = q / 10000; }
+      x.a = a; x.e = x.s + a.length - 1; x.d = x.p.split(" > ").length - 1;
+    });
+    d.byP = {}; d.byN = {}; d.r.forEach(x => { d.byP[x.p] = x; d.byN[x.n] = x; });
+    CACHE[k] = d;
+  }
+  return CACHE[k];
+}
+
+function val(x, i) { return i < x.s || i > x.e ? null : x.a[i - x.s]; }
+function rate(x, i) { const a = val(x, i - 1), b = val(x, i); return a == null || b == null ? null : (b / a - 1) * 100; }
+
+function key(t, tf) {
+  if (tf === "W") return t;
+  const y = t.slice(0, 4), m = +t.slice(5, 7);
+  if (tf === "M") return t.slice(0, 7) + "-01";
+  if (tf === "Q") return y + "-" + String((Math.floor((m - 1) / 3)) * 3 + 1).padStart(2, "0") + "-01";
+  return y + "-01-01";
+}
+function plab(t, tf) {
+  if (tf === "W") return t + " 주";
+  if (tf === "M") return t.slice(0, 4) + "년 " + (+t.slice(5, 7)) + "월";
+  if (tf === "Q") return t.slice(0, 4) + "년 " + ((+t.slice(5, 7) + 2) / 3) + "분기";
+  return t.slice(0, 4) + "년";
+}
+
+function candles(x, tf) {
+  const out = []; let prevC = null, cur = null;
+  for (let i = x.s; i <= x.e; i++) {
+    const t = D.t[i], v = x.a[i - x.s], k = key(t, tf);
+    if (tf === "W" || !cur || cur.time !== k) {
+      if (cur) { out.push(cur); prevC = cur.close; }
+      const o = prevC == null ? v : prevC;
+      cur = {time: k, open: o, high: Math.max(o, v), low: Math.min(o, v), close: v, last: t, prov: D.prov != null && i >= D.prov};
+    } else {
+      cur.high = Math.max(cur.high, v); cur.low = Math.min(cur.low, v); cur.close = v; cur.last = t; cur.prov = cur.prov || (D.prov != null && i >= D.prov);
+    }
+  }
+  if (cur) out.push(cur);
+  out.forEach(c => { c.pct = (c.close / c.open - 1) * 100; });
+  return out;
+}
+
+function sma(cd, n) {
+  const out = []; let s = 0;
+  for (let i = 0; i < cd.length; i++) {
+    s += cd[i].close; if (i >= n) s -= cd[i - n].close;
+    if (i >= n - 1) out.push({time: cd[i].time, value: s / n});
+  }
+  return out;
+}
+
+function mkChart() {
+  const el = $("chart");
+  chart = LightweightCharts.createChart(el, {autoSize: true, layout: {background: {color: "transparent"}, textColor: css("--sub"), fontSize: 11},
+    grid: {vertLines: {color: css("--grid")}, horzLines: {color: css("--grid")}}, rightPriceScale: {borderColor: css("--line"), scaleMargins: {top: .06, bottom: .26}},
+    timeScale: {borderColor: css("--line")}, crosshair: {mode: 0}, localization: {locale: "ko-KR", priceFormatter: p => p.toFixed(2)}});
+  cs = chart.addCandlestickSeries({upColor: css("--up"), downColor: css("--dn"), borderVisible: false, wickUpColor: css("--up"), wickDownColor: css("--dn"),
+    priceLineVisible: false});
+  hs = chart.addHistogramSeries({priceScaleId: "pct", priceFormat: {type: "custom", formatter: p => p.toFixed(2) + "%"}, priceLineVisible: false, lastValueVisible: false});
+  chart.priceScale("pct").applyOptions({scaleMargins: {top: .8, bottom: 0}, visible: false});
+  ["--m1", "--m2", "--m3"].forEach(c => mas.push(chart.addLineSeries({color: css(c), lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false})));
+  chart.subscribeCrosshairMove(p => legend(p && p.time ? p.time : null));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { const old = chart; chart = null; mas = []; old.remove(); mkChart(); draw(false); });
+}
+
+let CD = [], MAS = [];
+function draw(fit) {
+  CD = candles(R, S.tf);
+  const up = css("--up"), dn = css("--dn"), fl = css("--flat");
+  cs.setData(CD.map(c => {
+    const b = {time: c.time, open: c.open, high: c.high, low: c.low, close: c.close};
+    if (Math.abs(c.pct) < 0.0005) { b.color = fl; b.wickColor = fl; }
+    return b;
+  }));
+  hs.setData(CD.map(c => ({time: c.time, value: c.pct, color: Math.abs(c.pct) < 0.0005 ? fl : c.pct > 0 ? up : dn})));
+  const last = CD[CD.length - 1];
+  cs.setMarkers(last && last.prov ? [{time: last.time, position: "aboveBar", color: css("--prov"), shape: "circle", text: "속보"}] : []);
+  MAS = (MA[S.tf] || []).map(n => sma(CD, n));
+  mas.forEach((m, j) => m.setData(S.ma && MAS[j] ? MAS[j] : []));
+  chart.priceScale("right").applyOptions({mode: S.log ? 1 : 0});
+  range();
+  legend(null);
+}
+
+function range() {
+  if (!CD.length) return;
+  if (!S.rg) { chart.timeScale().setVisibleLogicalRange({from: -.5, to: CD.length + 2}); return; }
+  const lt = CD[CD.length - 1].time, y = +lt.slice(0, 4) - S.rg;
+  const from = y + lt.slice(4);
+  let i = CD.findIndex(c => c.time >= from); if (i < 0) i = 0;
+  chart.timeScale().setVisibleLogicalRange({from: i - .5, to: CD.length + 2});
+}
+
+function legend(t) {
+  const c = t ? CD.find(x => x.time === t) : CD[CD.length - 1];
+  if (!c) { $("lg").innerHTML = "&nbsp;"; return; }
+  let h = "<b>" + plab(c.time, S.tf) + "</b>" + (S.tf !== "W" ? " (마지막 주 " + c.last.slice(5).replace("-", "/") + ")" : "") +
+    " · 시 " + c.open.toFixed(2) + " 고 " + c.high.toFixed(2) + " 저 " + c.low.toFixed(2) + " 종 <b>" + c.close.toFixed(2) + "</b> " +
+    "<span class='" + cls(c.pct) + "'>" + f2(c.pct) + "%</span>" + (c.prov ? " <span style='color:var(--prov)'>속보치 포함</span>" : "");
+  if (S.ma) (MA[S.tf] || []).forEach((n, j) => {
+    const m = MAS[j] && MAS[j].find(x => x.time === c.time);
+    if (m) h += "<span class='ma'><i style='background:" + css(["--m1", "--m2", "--m3"][j]) + "'></i>" + MAN[S.tf][j] + " " + m.value.toFixed(2) + "</span>";
+  });
+  $("lg").innerHTML = h;
+}
+
+function lastIdxBefore(t) { let i = -1; for (let k = 0; k < D.t.length; k++) if (D.t[k] < t) i = k; return i; }
+
+function stats() {
+  const x = R, e = x.e, now = x.a[x.a.length - 1], w = rate(x, e);
+  $("rname").textContent = x.n + " · " + KN[S.k] + "가격지수";
+  $("rnow").innerHTML = now.toFixed(2) + "<i class='" + cls(w) + "'>" + f2(w) + "%</i>";
+  const yb = lastIdxBefore(D.t[e].slice(0, 4) + "-01-01"), ytd = val(x, yb) ? (now / val(x, yb) - 1) * 100 : null;
+  const y1 = val(x, e - 52), r1 = y1 ? (now / y1 - 1) * 100 : null;
+  let pk = -1, pv = -Infinity; x.a.forEach((v, i) => { if (v >= pv) { pv = v; pk = i; } });
+  const dd = (now / pv - 1) * 100;
+  let lo = Infinity, lt = null, li = -1; for (let i = pk; i < x.a.length; i++) if (x.a[i] < lo) { lo = x.a[i]; lt = D.t[x.s + i]; li = i; }
+  const fromLo = (now / lo - 1) * 100;
+  const mini = (k, v, sub) => "<div class='mini'><span>" + k + "</span><b class='" + cls(v) + "'>" + f2(v) + "%</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
+  $("minis").innerHTML = mini("올해 누계", ytd) + mini("1년 전 대비", r1) +
+    mini("최고치 대비", Math.abs(dd) < 0.005 ? 0 : dd, "최고 " + D.t[x.s + pk]) +
+    (pk < x.a.length - 1 && li < x.a.length - 1 ? mini("고점 뒤 저점 대비", fromLo, "저점 " + lt) : "");
+  let n = D.t[e] + " 주 기준";
+  if (D.prov != null && e >= D.prov) n += " · <span class='pv'>" + D.t[e].slice(5).replace("-", "/") + " 주는 보도자료 속보치</span>(엑셀 " + D.xl.slice(5).replace("-", "/") + "까지 확정)";
+  else if (e < D.t.length - 1) n += " · 이 지역은 보도자료 표에 없어 " + D.t[e].slice(5).replace("-", "/") + " 주까지입니다(엑셀이 올라오면 들어옵니다)";
+  if (x.s > 0) n += " · 이 지역 통계 시작 " + D.t[x.s];
+  $("rnote").innerHTML = n;
+}
+
+function parentP(p) { const a = p.split(" > "); return a.length > 1 ? a.slice(0, -1).join(" > ") : ""; }
+function siblings() {
+  const pp = parentP(R.p);
+  const rows = D.r.filter(x => x.p === pp || parentP(x.p) === pp && x.p !== pp);
+  const end = D.t.length - 1, wk = [];
+  for (let i = end - 5; i <= end; i++) wk.push(i);
+  const yb = lastIdxBefore(D.t[end].slice(0, 4) + "-01-01");
+  $("sibt").innerHTML = (pp ? (D.byP[pp] ? D.byP[pp].n : pp) + " 아래" : "시도·권역") + " 최근 6주 변동률<small>" + KN[S.k] + "</small>";
+  let h = "<tr><th>지역</th><th>올해 누계</th>" + wk.map(i => "<th>" + (+D.t[i].slice(5, 7)) + "." + (+D.t[i].slice(8)) + (D.prov != null && i >= D.prov ? "<span style='color:var(--prov)'>*</span>" : "") + "</th>").join("") + "</tr>";
+  rows.forEach(x => {
+    const last = val(x, Math.min(end, x.e)), base = val(x, yb);
+    const ytd = x.e === end && base ? (last / base - 1) * 100 : null;
+    h += "<tr class='pick" + (x === R ? " sel" : "") + "' data-p='" + x.p + "'><td>" + x.n + "</td><td class='" + cls(ytd) + "'>" + f2(ytd) + "</td>" +
+      wk.map(i => { const r = rate(x, i); return "<td class='" + cls(r) + "'>" + f2(r) + "</td>"; }).join("") + "</tr>";
+  });
+  $("sib").innerHTML = h;
+  $("sib").querySelectorAll("tr.pick").forEach(tr => tr.onclick = () => pick(tr.dataset.p));
+}
+
+function ctable() {
+  const rows = CD.slice(-24).reverse();
+  $("ctab").innerHTML = "<tr><th>봉</th><th>시가</th><th>고가</th><th>저가</th><th>종가</th><th>변동률</th></tr>" +
+    rows.map(c => "<tr><td>" + plab(c.time, S.tf) + (c.prov ? " *" : "") + "</td><td>" + c.open.toFixed(2) + "</td><td>" + c.high.toFixed(2) + "</td><td>" + c.low.toFixed(2) +
+      "</td><td>" + c.close.toFixed(2) + "</td><td class='" + cls(c.pct) + "'>" + f2(c.pct) + "%</td></tr>").join("");
+}
+
+function fillSelect() {
+  const sel = $("sel"); sel.innerHTML = "";
+  const groups = []; const gi = {};
+  D.r.forEach(x => {
+    const g = x.d === 0 && D.r.filter(y => y.g === x.g).length === 1 ? "전국·권역" : x.g;
+    if (!(g in gi)) { gi[g] = groups.length; groups.push({g, items: []}); }
+    groups[gi[g]].items.push(x);
+  });
+  groups.forEach(G => {
+    const og = document.createElement("optgroup"); og.label = G.g;
+    G.items.forEach(x => {
+      const o = document.createElement("option"); o.value = x.p;
+      o.textContent = "  ".repeat(G.g === "전국·권역" ? 0 : x.d) + x.p.split(" > ").pop() + (x.d === 0 && G.g !== "전국·권역" ? " 전체" : "");
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  $("dl").innerHTML = D.r.map(x => "<option value='" + x.n + "'>").join("");
+  const q = $("quick"); q.querySelectorAll("button").forEach(b => b.remove());
+  QUICK.forEach(n => { const x = D.byN[n]; if (!x) return; const b = document.createElement("button"); b.className = "chip"; b.textContent = n.replace("서울 ", "").replace("경기 성남시 ", "");
+    b.dataset.p = x.p; b.onclick = () => pick(x.p); q.appendChild(b); });
+}
+
+function pressed() {
+  document.querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === S.k));
+  document.querySelectorAll("[data-tf]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tf === S.tf));
+  document.querySelectorAll("[data-rg]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.rg === S.rg));
+  document.querySelectorAll("#quick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === S.r));
+  $("logb").setAttribute("aria-pressed", S.log); $("mab").setAttribute("aria-pressed", S.ma);
+  $("sel").value = S.r;
+}
+
+function url() {
+  const p = new URLSearchParams();
+  p.set("r", S.r); if (S.k !== "sale") p.set("k", S.k); if (S.tf !== "M") p.set("tf", S.tf); if (S.rg) p.set("rg", S.rg);
+  if (S.log) p.set("log", "1"); if (!S.ma) p.set("ma", "0");
+  history.replaceState(null, "", "?" + p.toString());
+  localStorage.setItem("apt_r", S.r);
+}
+
+function render(fit) { pressed(); stats(); draw(fit); siblings(); ctable(); url(); }
+function pick(p) { if (!D.byP[p]) return; S.r = p; R = D.byP[p]; render(true); }
+
+async function setKind(k) {
+  S.k = k; D = await load(k);
+  $("asof").textContent = D.asof.replace(/-/g, ".") + " 주" + (D.prov != null ? " (마지막 주는 속보치)" : "");
+  fillSelect();
+  R = D.byP[S.r] || D.byN[S.r] || D.byP["서울"]; S.r = R.p;
+  render(true);
+}
+
+document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => setKind(b.dataset.k));
+document.querySelectorAll("[data-tf]").forEach(b => b.onclick = () => { S.tf = b.dataset.tf; render(true); });
+document.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { S.rg = +b.dataset.rg; pressed(); range(); url(); });
+$("logb").onclick = () => { S.log = !S.log; render(false); };
+$("mab").onclick = () => { S.ma = !S.ma; render(false); };
+$("sel").onchange = e => pick(e.target.value);
+$("q").onchange = e => { const x = D.byN[e.target.value] || D.r.find(y => y.n.indexOf(e.target.value) >= 0); if (x) { pick(x.p); e.target.value = ""; } };
+
+try { mkChart(); setKind(S.k).catch(e => { $("lg").innerHTML = "<span class='err'>데이터를 못 읽었습니다: " + e.message + "</span>"; }); }
+catch (e) { $("lg").innerHTML = "<span class='err'>차트를 못 그렸습니다: " + e.message + "</span>"; }
+</script>
+</body>
+</html>
