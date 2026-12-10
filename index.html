@@ -58,12 +58,32 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 .foot{font-size:12px;color:var(--sub);margin:14px 2px 28px;line-height:1.7}
 .foot p{margin:0 0 6px}
 .err{color:#dc2626;font-size:14px}
+.tabs{display:flex;gap:6px;margin:10px 0 2px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+.tab small{display:block;font-size:11px;font-weight:400;opacity:.75}
+
+#tab-timing .tbig{font-size:17px;font-weight:700;line-height:1.5}#tab-timing .tbig .g{color:var(--up)}
+#tab-timing ul{margin:6px 0 0;padding-left:20px}#tab-timing li{margin:3px 0;line-height:1.6}
+#tab-timing .grid th,#tab-timing .grid td{text-align:center;vertical-align:top;padding:7px 6px;white-space:normal}
+#tab-timing .grid th small,#tab-timing .grid td small,#tab-timing .grid td span{display:block;font-size:11px;color:var(--sub);font-weight:400}
+#tab-timing .grid td small{white-space:nowrap}#tab-timing .grid td b{font-size:15px}#tab-timing .grid td.rn{text-align:left;min-width:150px}
+#tab-timing td.good{background:rgba(229,72,77,.09)}#tab-timing td.good b{color:var(--up)}
+#tab-timing td.bad{background:rgba(59,130,246,.10)}#tab-timing td.bad b{color:var(--dn)}
+#tab-timing td.na{color:var(--sub);font-size:12px}
+#tab-timing #tnow.on{color:var(--up);font-weight:600}
+
 </style>
 </head>
 <body>
 <main>
 <h1>아파트 지수 캔들</h1>
-<p class="lead">한국부동산원 주간 아파트 매매·전세가격지수, 2012년 5월 7일 주부터 <span id="asof">…</span>까지 전 지역(236곳)을 캔들로 그렸습니다. <a href="timing.html" style="color:inherit;font-weight:600">📌 매수 타점 검증 보기</a></p>
+<p class="lead">한국부동산원 주간 아파트 매매·전세가격지수, 2012년 5월 7일 주부터 <span id="asof">…</span>까지 전 지역(236곳)을 캔들로 그렸습니다.</p>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="chart" aria-selected="true">📈 캔들 차트<small>지수 · 금리 · 유동성</small></button>
+  <button class="tab" role="tab" data-tab="timing" aria-selected="false">📌 매수 타점<small id="tabnow">검증 결과 · 지금 신호</small></button>
+</nav>
+<section id="tab-chart">
 
 <div class="card">
   <div class="bar"><span class="lab">종류</span>
@@ -132,8 +152,52 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 <p><b>캔들 만드는 법</b> 지수는 한 주에 값이 하나라서 주봉은 시가 = 지난주 지수, 종가 = 이번 주 지수입니다(꼬리 없음). 월·분기·연봉은 시가 = 직전 봉 종가, 고가·저가 = 그 기간 주간 지수의 최고·최저, 종가 = 기간 마지막 주 지수입니다. 이동평균은 봉 종가 기준으로 약 6개월·1년·3년 길이(주봉 26·52·156, 월봉 6·12·36, 분기봉 2·4·12, 연봉 3·5)입니다.</p>
 <p><b>속보치</b> 통계자료실 엑셀은 보도 뒤 며칠 늦게 올라옵니다. 그 사이 새 주는 보도자료 붙임 표(시도·수도권·4대광역시)의 주간 변동률과 올해 누계로 지수를 이어 붙이고 주황 «속보»로 표시합니다. 엑셀이 올라오면 정확한 값으로 바뀝니다. 보도자료 표에 없는 지역(강원·충청·호남·영남 시군 등)은 엑셀이 올라올 때 한꺼번에 들어옵니다.</p>
 <p><b>매크로</b> 한국은행 ECOS. 기준금리(바뀐 날짜 그대로, 계단선) · 예금은행 주택담보대출 금리(신규취급액, 월) · M2(평잔·계절조정, 월) · 예금취급기관 가계대출 잔액(월말). M2와 가계대출은 잔액이 늘기만 해서 전년 같은 달 대비 증가율로 그렸습니다. 월 통계는 그 달 값이 봉의 마지막 주 달에 붙습니다(관측 월 기준이라 실제 발표는 1~2달 늦습니다). 같은 칸에 그려져도 원인과 결과를 뜻하지는 않습니다.</p>
-<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-10 16:23 KST.</p>
+<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-10 16:33 KST.</p>
 </div>
+</section>
+<section id="tab-timing" hidden>
+
+<div class="card">
+<div class="tbig">봉 모양만 보고 사는 타점은 실거래 기준으로 아무 때나 산 것보다 나을 게 없었고, 꾸준히 남은 건 <span class="g">«한국은행 첫 금리 인하 다음 달»</span> 하나입니다.</div>
+<ul>
+<li id="tnow">지금 신호 상태를 계산하는 중…</li>
+<li>첫 금리 인하 뒤 산 1억은 3년 뒤 평균 <b>1.22억</b>(실거래 서울), 아무 때나 산 1억은 <b>1.18억</b>. 강남4구는 1.26억 vs 1.20억</li>
+<li>더 큰 차이는 <b>산 뒤에 덜 빠졌다</b>는 점입니다. 3년 안 최악이 평균 −0.4%(1억이면 40만 원) vs 아무 때나 −5.4%(540만 원)</li>
+<li>다만 3년이 지난 사건이 실거래 4번, KB 7번뿐이라(둘 다 2024년 10월 진행 중 1번 더) 통계로 확정할 수 없는 <b>참고 규칙</b>입니다</li>
+<li>첫 인하가 나오면 텔레그램 부동산 채널로 알림이 갑니다(매일 18:30 확인). 차트 탭의 «첫 금리 인하» 칩을 켜면 과거 신호가 화살표로 보입니다</li>
+</ul>
+<p class="note">«첫 인하» = 직전 12개월(365일) 동안 인하가 없던 상태에서 나온 인하. 같은 사이클 안 두 번째 인하부터는 신호가 아닙니다.</p>
+</div>
+
+<div class="card">
+<h2>규칙 7개 × 지수 5개: 산 뒤 3년 평균 변동률(%)</h2>
+<div class="tw"><table class="grid"><tr><th>규칙</th><th>KB 서울<small>1986~</small></th><th>KB 전국<small>1986~</small></th><th>실거래 서울<small>2006~</small></th><th>실거래 강남4구<small>2006~</small></th><th>실거래 전국<small>2006~</small></th></tr><tr><td class='rn'><b>R1 분기봉 반전</b><small>분기봉 음봉 2개 이상 뒤 첫 양봉</small></td><td class='good'><b>+24.0</b><span>vs +19.9</span><small>10번 · 확률 82%</small></td><td class='good'><b>+25.4</b><span>vs +16.0</span><small>8번 · 확률 96%</small></td><td class='bad'><b>+14.0</b><span>vs +18.3</span><small>5번 · 확률 39%</small></td><td class='bad'><b>+8.9</b><span>vs +19.5</span><small>6번 · 확률 9%</small></td><td class='mid'><b>+11.1</b><span>vs +10.8</span><small>5번 · 확률 58%</small></td></tr><tr><td class='rn'><b>R2 연봉 전환</b><small>12개월 변동률이 6개월 넘게 마이너스였다가 플러스로</small></td><td class='good'><b>+29.9</b><span>vs +19.9</span><small>7번 · 확률 90%</small></td><td class='good'><b>+29.8</b><span>vs +16.0</span><small>6번 · 확률 96%</small></td><td class='bad'><b>+1.3</b><span>vs +18.3</span><small>3번 · 확률 9%</small></td><td class='bad'><b>+1.6</b><span>vs +19.5</span><small>3번 · 확률 10%</small></td><td class='mid'><b>+10.4</b><span>vs +10.8</span><small>2번 · 확률 48%</small></td></tr><tr><td class='rn'><b>R3 첫 금리 인하</b><small>직전 12개월 인하가 없던 상태에서 한국은행 기준금리 인하</small></td><td class='good'><b>+25.8</b><span>vs +17.9</span><small>7번 · 확률 97%</small></td><td class='good'><b>+21.3</b><span>vs +13.2</span><small>7번 · 확률 100%</small></td><td class='good'><b>+22.3</b><span>vs +18.3</span><small>4번 · 확률 76%</small></td><td class='good'><b>+25.9</b><span>vs +19.5</span><small>4번 · 확률 84%</small></td><td class='good'><b>+19.2</b><span>vs +10.8</span><small>4번 · 확률 95%</small></td></tr><tr><td class='rn'><b>R4 주담대 꺾임</b><small>주담대 금리가 12개월 최고보다 0.5%p 이상 내려옴</small></td><td class='mid'><b>+17.2</b><span>vs +14.4</span><small>8번 · 확률 71%</small></td><td class='good'><b>+14.1</b><span>vs +10.5</span><small>8번 · 확률 85%</small></td><td class='mid'><b>+18.2</b><span>vs +18.3</span><small>5번 · 확률 47%</small></td><td class='mid'><b>+20.3</b><span>vs +19.5</span><small>5번 · 확률 51%</small></td><td class='good'><b>+17.3</b><span>vs +10.8</span><small>5번 · 확률 91%</small></td></tr><tr><td class='rn'><b>R5 M2 반등</b><small>M2 증가율이 12개월 최저보다 1%p 이상 올라옴</small></td><td class='mid'><b>+17.8</b><span>vs +17.1</span><small>26번 · 확률 63%</small></td><td class='mid'><b>+14.7</b><span>vs +12.8</span><small>26번 · 확률 89%</small></td><td class='bad'><b>+10.9</b><span>vs +18.3</span><small>12번 · 확률 1%</small></td><td class='bad'><b>+12.9</b><span>vs +19.5</span><small>12번 · 확률 2%</small></td><td class='mid'><b>+8.0</b><span>vs +10.8</span><small>12번 · 확률 7%</small></td></tr><tr><td class='rn'><b>R6 연봉 전환+금리</b><small>R2인데 기준금리가 1년 전보다 높지 않음</small></td><td class='mid'><b>+16.1</b><span>vs +18.0</span><small>3번 · 확률 45%</small></td><td class='mid'><b>+14.9</b><span>vs +13.4</span><small>3번 · 확률 57%</small></td><td class='bad'><b>+4.7</b><span>vs +18.3</span><small>2번 · 확률 29%</small></td><td class='bad'><b>+5.5</b><span>vs +19.5</span><small>2번 · 확률 34%</small></td><td class='mid'><b>+10.4</b><span>vs +10.8</span><small>2번 · 확률 56%</small></td></tr><tr><td class='rn'><b>R7 분기봉 반전+M2</b><small>R1인데 M2 증가율이 3년 중앙값 이상</small></td><td class='good'><b>+20.3</b><span>vs +15.4</span><small>3번 · 확률 71%</small></td><td class='good'><b>+25.1</b><span>vs +10.9</span><small>3번 · 확률 96%</small></td><td class='bad'><b>-3.7</b><span>vs +18.3</span><small>1번 · 확률 22%</small></td><td class='bad'><b>-5.2</b><span>vs +19.5</span><small>1번 · 확률 13%</small></td><td class='mid'><b>+11.9</b><span>vs +10.8</span><small>1번 · 확률 62%</small></td></tr></table></div>
+<p class="note">굵은 숫자 = 규칙대로 샀을 때 3년 뒤 평균, 그 아래 = 같은 기간 아무 달에나 샀을 때 평균. 빨강 = 3%p 넘게 좋음, 파랑 = 3%p 넘게 나쁨. «확률» = 아무 때나 산 것보다 나을 확률(신호 묶음을 통째로 밀어 전 기간에 돌려 본 순환시프트). KB는 신호 다음 달, 실거래는 발표가 늦어 신호 2달 뒤 지수에 산 것으로 쟀습니다.</p>
+</div>
+
+<div class="card">
+<h2>첫 금리 인하 사건별</h2>
+<div class="tw"><table><tr><th>첫 인하 달</th><th>실거래 서울 1년</th><th>실거래 서울 3년</th><th>서울 산 뒤 최악</th><th>실거래 강남4구 3년</th><th>KB 서울 3년</th></tr><tr><td>2001-02</td><td>–</td><td>–</td><td>–</td><td>–</td><td>+69.9</td></tr><tr><td>2003-05</td><td>–</td><td>–</td><td>–</td><td>–</td><td>+24.0</td></tr><tr><td>2004-08</td><td>–</td><td>–</td><td>–</td><td>–</td><td>+37.4</td></tr><tr><td>2008-10</td><td>+21.2</td><td>+13.9</td><td>+0.0</td><td>+19.6</td><td>-1.6</td></tr><tr><td>2012-07</td><td>+1.5</td><td>+14.6</td><td>-1.5</td><td>+18.9</td><td>+0.4</td></tr><tr><td>2014-08</td><td>+8.9</td><td>+28.2</td><td>-0.1</td><td>+35.2</td><td>+14.3</td></tr><tr><td>2019-07</td><td>+23.6</td><td>+32.6</td><td>+0.0</td><td>+29.8</td><td>+36.1</td></tr><tr><td>2024-10</td><td>+11.8</td><td>–</td><td>–</td><td>–</td><td>–</td></tr></table></div>
+<p class="note">2001·2003·2004년은 실거래 지수(2006~)가 없어 KB로만 쟀습니다. 2024년 10월은 아직 3년이 안 됐습니다.</p>
+</div>
+
+<div class="card">
+<h2>봉 모양 규칙을 버린 이유</h2>
+<ul>
+<li>KB 지수에서는 «분기봉 반전»·«연봉 전환»이 3년 +24~30%로 좋아 보였습니다. KB는 감정가 기반이라 값이 매끄럽게 이어져서 한번 돌면 오래 가는 것처럼 보입니다</li>
+<li>같은 규칙을 실거래가격지수로 다시 재면 «연봉 전환»은 3년 +1.3%(아무 때나 +18.3%), «분기봉 반전»은 +14.0%로 오히려 나빴습니다. 2009·2011년처럼 «반등 확인» 뒤 다시 꺾인 해가 있었습니다</li>
+<li>부동산원 주간 지수(2012~)로 주봉·분기봉을 봐도 사건이 2~4번뿐이라 판정할 수 없었습니다</li>
+<li>M2 반등·결합 규칙도 실거래 기준으로 아무 때나보다 낫지 않았습니다</li>
+</ul>
+</div>
+
+<div class="foot">
+<p><b>미리 정한 것</b> 규칙 7개와 잣대(3년 뒤 변동률, 3년 안 최악, 무작위 시점 대조, 같은 규칙 12개월 안 재발동 무시)는 첫 실행 전에 코드에 박았습니다. 실거래가격지수 재측정은 첫 실행에서 KB가 너무 매끄럽다는 걸 본 뒤 더한 검사입니다(규칙은 그대로).</p>
+<p><b>한계</b> 규칙마다 사건이 3~8번(M2 반등만 14~29번)이라 검증 장치의 «표본 20건 미만» 기준에 모두 걸립니다. 7개 중 가장 좋은 걸 고른 셈이라 숫자는 실제보다 좋게 나왔을 수 있습니다. 지역 평균 지수라 개별 단지와 다르고, 대출 이자·세금·거래비용은 넣지 않았습니다. 과거 금리 인하는 대부분 경기 둔화 때 나왔고 다음에도 같다는 보장은 없습니다.</p>
+<p><b>자료</b> KB 아파트 매매가격지수(한국은행 ECOS 901Y062) · 부동산원 아파트 실거래가격지수(KOSIS, 2026년 6월까지) · 기준금리 722Y001 · 주담대 금리 121Y006 · M2 101Y003·161Y005. 검증은 2026-12-10에 했고 표는 그때 값입니다(지금 상태 줄만 매주 갱신).</p>
+</div>
+
+</section>
 </main>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -155,7 +219,7 @@ const cls = x => x == null || isNaN(x) || Math.abs(x) < 0.005 ? "fl" : x > 0 ? "
 
 async function load(k) {
   if (!CACHE[k]) {
-    const r = await fetch("data_" + k + ".json?v=20261207p1623");
+    const r = await fetch("data_" + k + ".json?v=20261207p1633");
     if (!r.ok) throw new Error("data_" + k + ".json " + r.status);
     const d = await r.json();
     d.r.forEach(x => {
@@ -468,7 +532,43 @@ $("q").onchange = e => { const x = D.byN[e.target.value] || D.r.find(y => y.n.in
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   [chart, cr, cl].forEach(x => x && x.remove()); chart = cr = cl = null; mas = []; xs = {}; mkChart(); if (R) draw(false); });
-fetch("macro.json?v=20261207p1623").then(r => r.ok ? r.json() : null).then(j => { MX = j; if (MX && R) draw(false); }).catch(() => {});
+// 탭: #timing 이면 매수 타점, 아니면 차트. 차트는 숨겨진 동안 크기가 0이라 돌아올 때 다시 맞춘다
+function showTab(t) {
+  const tm = t === "timing";
+  $("tab-chart").hidden = tm; $("tab-timing").hidden = !tm;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === (tm ? "timing" : "chart")));
+  if (!tm && chart) requestAnimationFrame(() => { range(); });
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  const t = b.dataset.tab; history.replaceState(null, "", location.search + (t === "timing" ? "#timing" : "")); showTab(t); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => showTab(location.hash === "#timing" ? "timing" : "chart"));
+showTab(location.hash === "#timing" ? "timing" : "chart");
+
+// 매수 타점 «지금 상태»: macro.json 기준금리로 매번 계산(R3 = 직전 365일 인하 없던 상태의 인하)
+function timingNow() {
+  if (!MX || !$("tnow")) return;
+  let lastCut = null, prev = null; const first = [];
+  MX.base.forEach(([t, v]) => { if (prev != null && v < prev) { if (!lastCut || (new Date(t) - new Date(lastCut)) / 864e5 > 365) first.push(t); lastCut = t; } prev = v; });
+  const n = MX.base.length, [lt, lv] = MX.base[n - 1], pv = n > 1 ? MX.base[n - 2][1] : lv, fc = first[first.length - 1];
+  const days = d => (Date.now() - new Date(d)) / 864e5, f2 = x => x.toFixed(2);
+  const hikes = MX.base.filter(([t, v], i) => i > 0 && v > MX.base[i - 1][1] && days(t) <= 365).length;
+  const mo = MX.asof.mort, mort = MX.mort[mo];
+  const mtxt = mort != null ? " 주담대 금리 " + f2(mort) + "%(" + mo.slice(0, 4) + "." + (+mo.slice(4)) + "월)." : "";
+  let h, on = false, tab;
+  if (fc && days(fc) <= 92) {
+    on = true; tab = "🟢 신호 켜짐 · " + fc + " 첫 인하";
+    h = "🟢 <b>신호 켜짐</b>: " + fc + " 첫 금리 인하(" + f2(pv) + "→" + f2(lv) + "%). 과거 규칙으로는 그다음 달이 매수 구간입니다." + mtxt;
+  } else if (lastCut && days(lastCut) <= 365 && lt === lastCut) {
+    tab = "인하 사이클 진행 중";
+    h = "<b>인하 사이클 진행 중</b>: 첫 인하 " + fc + ", 마지막 인하 " + lastCut + "(지금 " + f2(lv) + "%). 신호는 첫 인하 때 이미 지나갔습니다." + mtxt;
+  } else {
+    tab = "지금 신호 꺼짐";
+    h = "<b>지금은 꺼져 있습니다</b>. 기준금리 " + f2(lv) + "%(마지막 변경 " + lt + " " + (lv > pv ? "인상" : lv < pv ? "인하" : "") + ")" +
+      (hikes ? ", 최근 1년 인상 " + hikes + "번" : "") + "." + mtxt + " 다음 신호는 직전 12개월 인하가 없는 상태에서 나오는 첫 인하입니다.";
+  }
+  $("tnow").innerHTML = h; $("tnow").className = on ? "on" : ""; $("tabnow").textContent = tab;
+}
+fetch("macro.json?v=20261207p1633").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); }).catch(() => {});
 try { mkChart(); setKind(S.k).catch(e => { $("lg").innerHTML = "<span class='err'>데이터를 못 읽었습니다: " + e.message + "</span>"; }); }
 catch (e) { $("lg").innerHTML = "<span class='err'>차트를 못 그렸습니다: " + e.message + "</span>"; }
 </script>
