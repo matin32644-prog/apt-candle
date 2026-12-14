@@ -78,6 +78,8 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 .zl{display:inline-block;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px;margin-left:4px;background:var(--prov);color:#111;vertical-align:1px}
 .chip .zl{margin-left:5px}
 #dtab td.nh{color:var(--up);font-weight:600}
+#dtab tr.ex td{color:var(--sub);text-decoration:line-through}
+#dtab tr.ex td.xn{text-decoration:none;font-size:12px}
 #dlist th:nth-child(2),#dlist td:nth-child(2),#dlist th:nth-child(3),#dlist td:nth-child(3){text-align:left}
 .lnk{border:0;background:none;color:var(--dn);font:inherit;font-size:12px;cursor:pointer;padding:0;margin-left:8px;text-decoration:underline}
 
@@ -161,7 +163,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 <p><b>캔들 만드는 법</b> 지수는 한 주에 값이 하나라서 주봉은 시가 = 지난주 지수, 종가 = 이번 주 지수입니다(꼬리 없음). 월·분기·연봉은 시가 = 직전 봉 종가, 고가·저가 = 그 기간 주간 지수의 최고·최저, 종가 = 기간 마지막 주 지수입니다. 이동평균은 봉 종가 기준으로 약 6개월·1년·3년 길이(주봉 26·52·156, 월봉 6·12·36, 분기봉 2·4·12, 연봉 3·5)입니다.</p>
 <p><b>속보치</b> 통계자료실 엑셀은 보도 뒤 며칠 늦게 올라옵니다. 그 사이 새 주는 보도자료 붙임 표(시도·수도권·4대광역시)의 주간 변동률과 올해 누계로 지수를 이어 붙이고 주황 «속보»로 표시합니다. 엑셀이 올라오면 정확한 값으로 바뀝니다. 보도자료 표에 없는 지역(강원·충청·호남·영남 시군 등)은 엑셀이 올라올 때 한꺼번에 들어옵니다.</p>
 <p><b>매크로</b> 한국은행 ECOS. 기준금리(바뀐 날짜 그대로, 계단선) · 예금은행 주택담보대출 금리(신규취급액, 월) · M2(평잔·계절조정, 월) · 예금취급기관 가계대출 잔액(월말). M2와 가계대출은 잔액이 늘기만 해서 전년 같은 달 대비 증가율로 그렸습니다. 월 통계는 그 달 값이 봉의 마지막 주 달에 붙습니다(관측 월 기준이라 실제 발표는 1~2달 늦습니다). 같은 칸에 그려져도 원인과 결과를 뜻하지는 않습니다.</p>
-<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-14 14:13 KST.</p>
+<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-14 14:52 KST.</p>
 </div>
 </section>
 <section id="tab-deals" hidden>
@@ -198,13 +200,13 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
   <div class="legend" id="dlg">&nbsp;</div>
   <div id="dchart"></div>
   <p class="note" id="dcmp"></p>
-  <p class="note">봉 하나 = 한 달. 몸통 = 전달 거래 중앙값 → 이번 달 거래 중앙값(빨강 오름 · 파랑 내림), 꼬리 = 이번 달 최저·최고 거래(층·향 차이가 그대로 들어감), 아래 막대 = 거래 건수. 점선 = 부동산원 아파트 실거래가격지수를 기간 첫 분기말 이 단지 가격에 맞춰 그린 선(이 단지가 지수만큼 움직였다면). 차트에서 달을 누르면 그 달 거래가 아래 표에 나옵니다.</p>
+  <p class="note">봉 하나 = 한 달. 몸통 = 전달 거래 중앙값 → 이번 달 거래 중앙값(빨강 오름 · 파랑 내림), 꼬리 = 이번 달 최저·최고 거래(층·향 차이는 그대로, 직거래·비정상 저가는 뺌), 아래 막대 = 거래 건수. 점선 = 부동산원 아파트 실거래가격지수를 기간 첫 분기말 이 단지 가격에 맞춰 그린 선(이 단지가 지수만큼 움직였다면). 차트에서 달을 누르면 그 달 거래가 아래 표에 나옵니다.</p>
 </div>
 
 <div class="card">
   <h2 id="dtt">최근 거래</h2>
   <div class="tw"><table id="dtab"></table></div>
-  <p class="note">«신고가» = 같은 평형에서 그때까지의 최고가를 넘은 거래(앞선 거래 5건 이상부터 표시). 가격 단위 억원, 평당가는 전용 3.3㎡당 만원.</p>
+  <p class="note">«신고가» = 같은 평형에서 그때까지의 최고가를 넘은 거래(앞선 거래 5건 이상부터 표시). 줄 그은 거래는 봉 계산에서 뺀 직거래·비정상 저가. 가격 단위 억원, 평당가는 전용 3.3㎡당 만원.</p>
 </div>
 
 <div class="card">
@@ -214,9 +216,9 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 </div>
 
 <div class="foot">
-<p><b>출처</b> 국토교통부 아파트 매매 실거래가 상세 자료(공공데이터포털). 해제된 거래와 직거래(직거래 표시는 2021년 11월부터)는 뺐습니다. 날짜는 계약일이고 신고 기한이 계약 뒤 30일이라 최근 1~2달은 거래가 더 늘어납니다(주황 «집계 중»).</p>
+<p><b>출처</b> 국토교통부 아파트 매매 실거래가 상세 자료(공공데이터포털). 해제된 거래는 뺐습니다. 직거래(표시는 2021년 11월부터)와 비정상 저가 거래는 봉·요약 계산에서 빼고 거래 표에만 줄을 그어 둡니다. 날짜는 계약일이고 신고 기한이 계약 뒤 30일이라 최근 1~2달은 거래가 더 늘어납니다(주황 «집계 중»).</p>
 <p><b>단지 고르는 법</b> 부동산원 서울 생활권역 5개(도심·동북·서북·서남·동남)마다 최근 10년 매매 거래 건수 1·2위를 골랐습니다. 서울 전체 상위만 뽑으면 송파·강동 대단지로 쏠려서 권역마다 뽑았습니다. 단지는 국토부 단지 번호 기준이라 «DMC파크뷰자이»처럼 1~5단지가 따로 잡히는 곳은 1단지만 들어갑니다. 한진한화그랑빌은 2026년 10월 12일 분석에서 서울 실거래가격지수와 1년 변동률이 가장 닮았던 «지표 단지»라 하나 더 넣었습니다. 세대수는 네이버 부동산.</p>
-<p><b>월봉 만드는 법</b> 같은 평형(전용면적 1㎡ 안쪽 차이는 같은 평형으로 묶음) 거래만 모아 달마다 중앙값을 냅니다. 시가 = 직전 거래 달 중앙값, 종가 = 이번 달 중앙값, 고가·저가 = 이번 달 최고·최저 거래입니다. 거래 없는 달은 빈칸으로 둡니다. 평형을 섞은 평당가 봉은 그리지 않았습니다(한 달 거래가 몇 건뿐이라 큰 평형 한 건만 있어도 평당가가 크게 튐). 이동평균은 거래 있는 달의 종가 6·12·36개. 아주 긴 꼬리 한두 건은 증여 같은 특수 거래일 수 있습니다(11개 단지에서 앞뒤 석 달 같은 평형 거래와 견줄 수 있는 3만 4천여 건 중 그 중앙값보다 30% 넘게 싸거나 40% 넘게 비싼 거래 49건. 2021년 11월 전엔 직거래 표시가 없어 못 거름). 몸통은 중앙값이라 이런 거래에 거의 안 흔들립니다.</p>
+<p><b>월봉 만드는 법</b> 같은 평형(전용면적 1㎡ 안쪽 차이는 같은 평형으로 묶음) 거래만 모아 달마다 중앙값을 냅니다. 시가 = 직전 거래 달 중앙값, 종가 = 이번 달 중앙값, 고가·저가 = 이번 달 최고·최저 거래입니다. 거래 없는 달은 빈칸으로 둡니다. 평형을 섞은 평당가 봉은 그리지 않았습니다(한 달 거래가 몇 건뿐이라 큰 평형 한 건만 있어도 평당가가 크게 튐). 이동평균은 거래 있는 달의 종가 6·12·36개. 비정상 저가 = 같은 평형에서 그 달 앞뒤 한 달(석 달) 다른 거래가 3건 이상 있고 그 중앙값보다 30% 넘게 싼 거래입니다(증여·가족 간 거래 같은 특수 거래로 보임). 2021년 11월 전엔 직거래 표시가 없어 이 기준으로만 거릅니다. 11개 단지에서 직거래 119건 · 비정상 저가 42건을 뺐습니다(쓰는 거래 3만 6,008건). 몸통은 중앙값이라 원래도 이런 거래에 거의 안 흔들렸고, 이제 꼬리도 깨끗해집니다.</p>
 <p><b>겹쳐 그린 지수</b> 부동산원 공동주택 실거래가격지수(통계자료실): 권역·서울은 월, 구는 분기(분기 마지막 달에 점). 실거래로 만든 지수라 단지 실거래와 견줄 수 있습니다. 첫 화면 «캔들 차트»의 주간 지수는 시세 조사라 실거래보다 덜 움직여서(2012년 5월~2026년 6월 서울 주간 지수 +41% vs 실거래가격지수 +167%) 여기엔 쓰지 않았습니다. 지수는 발표가 2~3달 늦고 마지막 두어 달은 잠정치입니다.</p>
 <p><b>요약 숫자</b> 최근 시세 = 최근 3개월(이번 달 포함) 거래 중앙값입니다. 1년 전 대비·전고점 대비도 같은 «3개월 중앙값»끼리 비교합니다(한 달 거래 몇 건이 숫자를 흔들지 않게).</p>
 <p><b>서울 닮음</b> 2026년 10월 12일 지표 단지 분석과 같은 방법입니다. 평형 차이를 걸러낸 단지 분기 지수의 1년 변동률과 부동산원 서울 아파트 실거래가격지수의 1년 변동률 상관(2006~2026년 2분기)입니다.</p>
@@ -288,7 +290,7 @@ const cls = x => x == null || isNaN(x) || Math.abs(x) < 0.005 ? "fl" : x > 0 ? "
 
 async function load(k) {
   if (!CACHE[k]) {
-    const r = await fetch("data_" + k + ".json?v=202612071413d12141401");
+    const r = await fetch("data_" + k + ".json?v=202612071452d12141451");
     if (!r.ok) throw new Error("data_" + k + ".json " + r.status);
     const d = await r.json();
     d.r.forEach(x => {
@@ -638,7 +640,7 @@ function timingNow() {
   }
   $("tnow").innerHTML = h; $("tnow").className = on ? "on" : ""; $("tabnow").textContent = tab;
 }
-fetch("macro.json?v=202612071413d12141401").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); dRedraw(); }).catch(() => {});
+fetch("macro.json?v=202612071452d12141451").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); dRedraw(); }).catch(() => {});
 try { mkChart(); setKind(S.k).catch(e => { $("lg").innerHTML = "<span class='err'>데이터를 못 읽었습니다: " + e.message + "</span>"; }); }
 catch (e) { $("lg").innerHTML = "<span class='err'>차트를 못 그렸습니다: " + e.message + "</span>"; }
 
@@ -646,7 +648,7 @@ catch (e) { $("lg").innerHTML = "<span class='err'>차트를 못 그렸습니다
 // var로 둔다: 탭·주소 함수가 이 코드보다 먼저 불려도 TDZ 오류가 나지 않게
 var DS = {c: P.get("c") || localStorage.getItem("apt_c") || "", ty: P.get("ty") || "", rg: +(P.get("drg") || 0),
           log: P.get("dlog") === "1", ma: P.get("dma") !== "0", ov: P.has("dov") ? P.get("dov") : "z", tp: P.get("dtp") !== "0"};
-var DI = null, DCX = null, DDL = null, DLIST = [], DCD = [], DMAS = [], DOV = {}, DSEL = null, DCACHE = {}, RT = null;
+var DI = null, DCX = null, DDL = null, DLIST = [], DTAB = [], DCD = [], DMAS = [], DOV = {}, DSEL = null, DCACHE = {}, RT = null;
 var dch = null, dcs = null, dvs = null, dmas = [], dzs = null, dgs = null, dss = null, dReady = false, DASOFM = 0, DPROV = 0;
 var PY_M2 = 400 / 121;   // 1평 = 3.3058㎡
 var ZONES = ["동남권", "동북권", "서북권", "서남권", "도심권"];
@@ -669,7 +671,7 @@ function dAxis(p) { return p < 0 ? "" : dFmt(p); }   // 아래 거래량 칸 자
 
 async function dIndex() {
   if (!DI) {
-    const r = await fetch("deals_index.json?v=202612071413d12141401");
+    const r = await fetch("deals_index.json?v=202612071452d12141451");
     if (!r.ok) throw new Error("deals_index.json " + r.status);
     const j = await r.json(); j.by = {}; j.cx.forEach(c => { j.by[c.seq] = c; });
     const a = j.asof; DASOFM = +(a.slice(0, 4) + a.slice(5, 7)); DPROV = dAdd(DASOFM, -1);
@@ -679,12 +681,12 @@ async function dIndex() {
 }
 async function dDeals(seq) {
   if (!DCACHE[seq]) {
-    const r = await fetch("deals/" + seq + ".json?v=202612071413d12141401");
+    const r = await fetch("deals/" + seq + ".json?v=202612071452d12141451");
     if (!r.ok) throw new Error("deals/" + seq + ".json " + r.status);
     const d = (await r.json()).d;
-    // 신고가: 같은 평형 안에서 그때까지 최고가를 넘은 거래(앞선 거래 5건 이상)
+    // 신고가: 같은 평형 안에서 그때까지 최고가를 넘은 거래(앞선 거래 5건 이상). 제외 거래(d[5] 1 비정상 저가 · 2 직거래)는 안 셈
     const mx = {}, cnt = {};
-    d.forEach(x => { const k = x[4]; if ((cnt[k] || 0) >= 5 && x[3] > mx[k]) x.nh = true; mx[k] = Math.max(mx[k] || 0, x[3]); cnt[k] = (cnt[k] || 0) + 1; });
+    d.forEach(x => { if (x[5]) return; const k = x[4]; if ((cnt[k] || 0) >= 5 && x[3] > mx[k]) x.nh = true; mx[k] = Math.max(mx[k] || 0, x[3]); cnt[k] = (cnt[k] || 0) + 1; });
     DCACHE[seq] = d;
   }
   return DCACHE[seq];
@@ -723,7 +725,8 @@ function dTypes() {
 }
 
 function dBuild() {
-  DLIST = dAll() ? DDL : DDL.filter(d => String(d[4]) === DS.ty);
+  DTAB = DDL.filter(d => String(d[4]) === DS.ty);          // 표: 제외 거래까지
+  DLIST = DTAB.filter(d => !d[5]);                          // 봉·요약: 직거래·비정상 저가 뺌(사용자 14835)
   const by = new Map();
   DLIST.forEach(d => { const m = Math.floor(d[0] / 100); if (!by.has(m)) by.set(m, []); by.get(m).push(d); });
   const ks = [...by.keys()].sort((a, b) => a - b);
@@ -814,7 +817,7 @@ function dRange() {
 // 부동산원 실거래가격지수(rtidx.json ← deals_data.py --rtidx): 월 = 서울·5개 권역, 분기 = 25개 구(분기 마지막 달에 붙임)
 async function dRt() {
   if (!RT) {
-    const r = await fetch("rtidx.json?v=202612071413d12141401");
+    const r = await fetch("rtidx.json?v=202612071452d12141451");
     if (!r.ok) throw new Error("rtidx.json " + r.status);
     const j = await r.json(), mm = {}, qm = {};
     Object.keys(j.m).forEach(k => { const o = {}; let m = +j.m0; j.m[k].forEach(v => { if (v != null) o[m] = v; m = dNext(m); }); mm[k] = o; });
@@ -875,25 +878,28 @@ function dStats() {
   let pk = null; DCD.forEach(x => { if (x.r3 != null && (!pk || x.r3 >= pk.r3)) pk = x; });
   const dd = now && pk ? (now.r3 / pk.r3 - 1) * 100 : null;
   let hd = null; DLIST.forEach(d => { if (!hd || dVal(d) > dVal(hd)) hd = d; });
-  const n12 = DDL.filter(d => d[0] >= dAdd(DASOFM, -11) * 100).length;
+  const n12 = DDL.filter(d => !d[5] && d[0] >= dAdd(DASOFM, -11) * 100).length;
   const mini = (k, v, sub) => "<div class='mini'><span>" + k + "</span><b class='" + cls(v) + "'>" + f2(v) + "%</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
   const mtxt = (k, v, sub) => "<div class='mini'><span>" + k + "</span><b>" + v + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
   $("dminis").innerHTML = mini("1년 전 대비", r1, y1 && y1.r3 != null ? "그때 " + dFmt(y1.r3, 1) : "") +
     mini("전고점 대비", dd == null ? null : Math.abs(dd) < 0.005 ? 0 : dd, pk ? "고점 " + dShort(pk.m) + " " + dFmt(pk.r3, 1) : "") +
     (hd ? mtxt("최고 거래", dFmt(dVal(hd), 1), dDate(hd[0]) + " · " + (hd[2] ? hd[2] + "층" : "층 –")) : "") +
     mtxt("최근 12개월 거래", n12.toLocaleString("ko-KR") + "건", c.hh ? "전 평형 · 세대의 " + (n12 / c.hh * 100).toFixed(1) + "%" : "전 평형");
+  const xl = DTAB.filter(d => d[5] === 1).length, xd = DTAB.filter(d => d[5] === 2).length;
   $("dnote").innerHTML = "국토부 " + DI.data_to.slice(0, 4) + "년 " + (+DI.data_to.slice(4)) + "월 신고분까지 · 이 평형 거래 " + DLIST.length.toLocaleString("ko-KR") + "건(" +
-    dDate(DLIST[0][0]).slice(0, 7) + "부터) · 국토부 단지 이름 «" + c.nm_rtms + "»" + (c.hh_note ? " · " + c.hh_note : "");
+    dDate(DLIST[0][0]).slice(0, 7) + "부터" + (xl + xd ? ", 봉에서 뺀 거래 " + (xl + xd) + "건: 직거래 " + xd + " · 비정상 저가 " + xl : "") + ") · 국토부 단지 이름 «" + c.nm_rtms + "»" +
+    (c.hh_note ? " · " + c.hh_note : "");
 }
 
 function dTable() {
   let rows, title;
-  if (DSEL) { rows = DLIST.filter(d => Math.floor(d[0] / 100) === DSEL).slice().reverse(); title = dLab(DSEL) + " 거래 " + rows.length + "건"; }
-  else { rows = DLIST.slice(-20).reverse(); title = "최근 거래 " + rows.length + "건"; }
+  if (DSEL) { rows = DTAB.filter(d => Math.floor(d[0] / 100) === DSEL).slice().reverse(); title = dLab(DSEL) + " 거래 " + rows.length + "건"; }
+  else { rows = DTAB.slice(-20).reverse(); title = "최근 거래 " + rows.length + "건"; }
   $("dtt").innerHTML = title + "<small>" + (dAll() ? "전 평형" : "전용 " + DS.ty + "㎡") + "</small>" + (DSEL ? "<button class='lnk' id='dback'>최근 거래로</button>" : "");
+  const XN = {1: "제외: 비정상 저가", 2: "제외: 직거래"};
   $("dtab").innerHTML = "<tr><th>계약일</th><th>전용</th><th>층</th><th>가격</th><th>평당가</th><th></th></tr>" +
-    rows.map(d => "<tr><td>" + dDate(d[0]) + "</td><td>" + (d[1] / 100).toFixed(2) + "</td><td>" + (d[2] || "–") + "</td><td>" + (d[3] / 10000).toFixed(2) +
-      "</td><td>" + Math.round(dPy(d)).toLocaleString("ko-KR") + "</td><td class='nh'>" + (d.nh ? "신고가" : "") + "</td></tr>").join("");
+    rows.map(d => "<tr" + (d[5] ? " class='ex'" : "") + "><td>" + dDate(d[0]) + "</td><td>" + (d[1] / 100).toFixed(2) + "</td><td>" + (d[2] || "–") + "</td><td>" + (d[3] / 10000).toFixed(2) +
+      "</td><td>" + Math.round(dPy(d)).toLocaleString("ko-KR") + "</td><td class='" + (d[5] ? "xn" : "nh") + "'>" + (d[5] ? XN[d[5]] : d.nh ? "신고가" : "") + "</td></tr>").join("");
   const b = $("dback"); if (b) b.onclick = () => { DSEL = null; dTable(); };
 }
 
