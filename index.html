@@ -73,14 +73,23 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 #tab-timing td.na{color:var(--sub);font-size:12px}
 #tab-timing #tnow.on{color:var(--up);font-weight:600}
 
+
+#dchart{height:420px}
+.zl{display:inline-block;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px;margin-left:4px;background:var(--prov);color:#111;vertical-align:1px}
+.chip .zl{margin-left:5px}
+#dtab td.nh{color:var(--up);font-weight:600}
+#dlist th:nth-child(2),#dlist td:nth-child(2),#dlist th:nth-child(3),#dlist td:nth-child(3){text-align:left}
+.lnk{border:0;background:none;color:var(--dn);font:inherit;font-size:12px;cursor:pointer;padding:0;margin-left:8px;text-decoration:underline}
+
 </style>
 </head>
 <body>
 <main>
 <h1>아파트 지수 캔들</h1>
-<p class="lead">한국부동산원 주간 아파트 매매·전세가격지수, 2012년 5월 7일 주부터 <span id="asof">…</span>까지 전 지역(236곳)을 캔들로 그렸습니다.</p>
+<p class="lead">한국부동산원 주간 아파트 매매·전세가격지수, 2012년 5월 7일 주부터 <span id="asof">…</span>까지 전 지역(236곳)을 캔들로 그렸습니다. «단지 실거래» 탭엔 서울 권역별 거래 많은 단지의 국토부 실거래 월봉이 있습니다.</p>
 <nav class="tabs" role="tablist">
   <button class="tab" role="tab" data-tab="chart" aria-selected="true">📈 캔들 차트<small>지수 · 금리 · 유동성</small></button>
+  <button class="tab" role="tab" data-tab="deals" aria-selected="false">🏢 단지 실거래<small>대표 단지 월봉</small></button>
   <button class="tab" role="tab" data-tab="timing" aria-selected="false">📌 매수 타점<small id="tabnow">검증 결과 · 지금 신호</small></button>
 </nav>
 <section id="tab-chart">
@@ -152,8 +161,68 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 <p><b>캔들 만드는 법</b> 지수는 한 주에 값이 하나라서 주봉은 시가 = 지난주 지수, 종가 = 이번 주 지수입니다(꼬리 없음). 월·분기·연봉은 시가 = 직전 봉 종가, 고가·저가 = 그 기간 주간 지수의 최고·최저, 종가 = 기간 마지막 주 지수입니다. 이동평균은 봉 종가 기준으로 약 6개월·1년·3년 길이(주봉 26·52·156, 월봉 6·12·36, 분기봉 2·4·12, 연봉 3·5)입니다.</p>
 <p><b>속보치</b> 통계자료실 엑셀은 보도 뒤 며칠 늦게 올라옵니다. 그 사이 새 주는 보도자료 붙임 표(시도·수도권·4대광역시)의 주간 변동률과 올해 누계로 지수를 이어 붙이고 주황 «속보»로 표시합니다. 엑셀이 올라오면 정확한 값으로 바뀝니다. 보도자료 표에 없는 지역(강원·충청·호남·영남 시군 등)은 엑셀이 올라올 때 한꺼번에 들어옵니다.</p>
 <p><b>매크로</b> 한국은행 ECOS. 기준금리(바뀐 날짜 그대로, 계단선) · 예금은행 주택담보대출 금리(신규취급액, 월) · M2(평잔·계절조정, 월) · 예금취급기관 가계대출 잔액(월말). M2와 가계대출은 잔액이 늘기만 해서 전년 같은 달 대비 증가율로 그렸습니다. 월 통계는 그 달 값이 봉의 마지막 주 달에 붙습니다(관측 월 기준이라 실제 발표는 1~2달 늦습니다). 같은 칸에 그려져도 원인과 결과를 뜻하지는 않습니다.</p>
-<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-14 09:40 KST.</p>
+<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-14 14:12 KST.</p>
 </div>
+</section>
+<section id="tab-deals" hidden>
+
+<div class="card">
+  <div id="dzones"></div>
+  <div class="bar" id="dtypes"><span class="lab">평형</span></div>
+  <div class="bar"><span class="lab">기간</span>
+    <button class="chip" data-drg="3" aria-pressed="false">3년</button>
+    <button class="chip" data-drg="5" aria-pressed="false">5년</button>
+    <button class="chip" data-drg="10" aria-pressed="false">10년</button>
+    <button class="chip" data-drg="0" aria-pressed="true">전체</button>
+    <span class="lab" style="margin-left:8px">눈금</span>
+    <button class="chip" id="dlogb" aria-pressed="false">로그</button>
+    <button class="chip" id="dmab" aria-pressed="true">이동평균</button>
+  </div>
+  <div class="bar"><span class="lab">겹치기</span>
+    <button class="chip" data-dov="z" aria-pressed="true">권역 지수</button>
+    <button class="chip" data-dov="g" aria-pressed="false">구 지수(분기)</button>
+    <button class="chip" data-dov="s" aria-pressed="false">서울 지수</button>
+    <button class="chip" id="dtpb" aria-pressed="true">첫 금리 인하</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="top">
+    <div class="big"><div class="k" id="dname">…</div><div class="v" id="dnow">…</div></div>
+    <div class="minis" id="dminis"></div>
+  </div>
+  <p class="note" id="dnote"></p>
+</div>
+
+<div class="card">
+  <div class="legend" id="dlg">&nbsp;</div>
+  <div id="dchart"></div>
+  <p class="note" id="dcmp"></p>
+  <p class="note">봉 하나 = 한 달. 몸통 = 전달 거래 중앙값 → 이번 달 거래 중앙값(빨강 오름 · 파랑 내림), 꼬리 = 이번 달 최저·최고 거래(층·향 차이가 그대로 들어감), 아래 막대 = 거래 건수. 점선 = 부동산원 아파트 실거래가격지수를 기간 첫 분기말 이 단지 가격에 맞춰 그린 선(이 단지가 지수만큼 움직였다면). 차트에서 달을 누르면 그 달 거래가 아래 표에 나옵니다.</p>
+</div>
+
+<div class="card">
+  <h2 id="dtt">최근 거래</h2>
+  <div class="tw"><table id="dtab"></table></div>
+  <p class="note">«신고가» = 같은 평형에서 그때까지의 최고가를 넘은 거래(앞선 거래 5건 이상부터 표시). 가격 단위 억원, 평당가는 전용 3.3㎡당 만원.</p>
+</div>
+
+<div class="card">
+  <h2>고른 단지 <span id="dcnt"></span><small id="drule"></small></h2>
+  <div class="tw"><table id="dlist"></table></div>
+  <p class="note">줄을 누르면 그 단지로 바뀝니다. 10년 거래 = 2016년 12월~2026년 11월 매매(해제·직거래 뺌). 연 회전율 = 10년 거래 ÷ 10 ÷ 세대수. 서울 닮음 = 서울 실거래가격지수와 1년 변동률 상관(1에 가까울수록 서울 평균처럼 움직임).</p>
+</div>
+
+<div class="foot">
+<p><b>출처</b> 국토교통부 아파트 매매 실거래가 상세 자료(공공데이터포털). 해제된 거래와 직거래(직거래 표시는 2021년 11월부터)는 뺐습니다. 날짜는 계약일이고 신고 기한이 계약 뒤 30일이라 최근 1~2달은 거래가 더 늘어납니다(주황 «집계 중»).</p>
+<p><b>단지 고르는 법</b> 부동산원 서울 생활권역 5개(도심·동북·서북·서남·동남)마다 최근 10년 매매 거래 건수 1·2위를 골랐습니다. 서울 전체 상위만 뽑으면 송파·강동 대단지로 쏠려서 권역마다 뽑았습니다. 단지는 국토부 단지 번호 기준이라 «DMC파크뷰자이»처럼 1~5단지가 따로 잡히는 곳은 1단지만 들어갑니다. 한진한화그랑빌은 2026년 10월 12일 분석에서 서울 실거래가격지수와 1년 변동률이 가장 닮았던 «지표 단지»라 하나 더 넣었습니다. 세대수는 네이버 부동산.</p>
+<p><b>월봉 만드는 법</b> 같은 평형(전용면적 1㎡ 안쪽 차이는 같은 평형으로 묶음) 거래만 모아 달마다 중앙값을 냅니다. 시가 = 직전 거래 달 중앙값, 종가 = 이번 달 중앙값, 고가·저가 = 이번 달 최고·최저 거래입니다. 거래 없는 달은 빈칸으로 둡니다. 평형을 섞은 평당가 봉은 그리지 않았습니다(한 달 거래가 몇 건뿐이라 큰 평형 한 건만 있어도 평당가가 크게 튐). 이동평균은 거래 있는 달의 종가 6·12·36개. 아주 긴 꼬리 한두 건은 증여 같은 특수 거래일 수 있습니다(11개 단지 거래 3만 4천여 건 중 앞뒤 석 달 중앙값보다 30% 넘게 싸거나 40% 넘게 비싼 거래 49건, 2021년 11월 전엔 직거래 표시가 없어 못 거름). 몸통은 중앙값이라 이런 거래에 거의 안 흔들립니다.</p>
+<p><b>겹쳐 그린 지수</b> 부동산원 공동주택 실거래가격지수(통계자료실): 권역·서울은 월, 구는 분기(분기 마지막 달에 점). 실거래로 만든 지수라 단지 실거래와 견줄 수 있습니다. 첫 화면 «캔들 차트»의 주간 지수는 시세 조사라 실거래보다 덜 움직여서(2012년 5월~2026년 6월 서울 주간 지수 +41% vs 실거래가격지수 +167%) 여기엔 쓰지 않았습니다. 지수는 발표가 2~3달 늦고 마지막 두어 달은 잠정치입니다.</p>
+<p><b>요약 숫자</b> 최근 시세 = 최근 3개월(이번 달 포함) 거래 중앙값입니다. 1년 전 대비·전고점 대비도 같은 «3개월 중앙값»끼리 비교합니다(한 달 거래 몇 건이 숫자를 흔들지 않게).</p>
+<p><b>서울 닮음</b> 2026년 10월 12일 지표 단지 분석과 같은 방법입니다. 평형 차이를 걸러낸 단지 분기 지수의 1년 변동률과 부동산원 서울 아파트 실거래가격지수의 1년 변동률 상관(2006~2026년 2분기)입니다.</p>
+<p><b>갱신</b> 매주 목·금·월 지수 갱신 때 이 단지들이 있는 7개 구의 최근 4개월 거래를 다시 받습니다(늦은 신고·해제 반영). 자료가 마지막으로 바뀐 때 <span id="dasof">…</span>.</p>
+</div>
+
 </section>
 <section id="tab-timing" hidden>
 
@@ -219,7 +288,7 @@ const cls = x => x == null || isNaN(x) || Math.abs(x) < 0.005 ? "fl" : x > 0 ? "
 
 async function load(k) {
   if (!CACHE[k]) {
-    const r = await fetch("data_" + k + ".json?v=202612070940");
+    const r = await fetch("data_" + k + ".json?v=202612071412d12141401");
     if (!r.ok) throw new Error("data_" + k + ".json " + r.status);
     const d = await r.json();
     d.r.forEach(x => {
@@ -504,7 +573,8 @@ function url() {
   const p = new URLSearchParams();
   p.set("r", S.r); if (S.k !== "sale") p.set("k", S.k); if (S.tf !== "M") p.set("tf", S.tf); if (S.rg) p.set("rg", S.rg);
   if (S.log) p.set("log", "1"); if (!S.ma) p.set("ma", "0"); if (S.mx !== "rl") p.set("mx", S.mx); if (!S.tp) p.set("tp", "0");
-  history.replaceState(null, "", "?" + p.toString());
+  dealsUrl(p);   // 단지 실거래 탭 상태(c·ty·drg …), 탭 해시(#deals·#timing)는 그대로 둔다
+  history.replaceState(null, "", "?" + p.toString() + location.hash);
   localStorage.setItem("apt_r", S.r);
 }
 
@@ -532,17 +602,17 @@ $("q").onchange = e => { const x = D.byN[e.target.value] || D.r.find(y => y.n.in
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   [chart, cr, cl].forEach(x => x && x.remove()); chart = cr = cl = null; mas = []; xs = {}; mkChart(); if (R) draw(false); });
-// 탭: #timing 이면 매수 타점, 아니면 차트. 차트는 숨겨진 동안 크기가 0이라 돌아올 때 다시 맞춘다
+// 탭: #deals 단지 실거래 · #timing 매수 타점 · 없으면 차트. 차트는 숨겨진 동안 크기가 0이라 돌아올 때 다시 맞춘다
+function tabOf(h) { return h === "#timing" ? "timing" : h === "#deals" ? "deals" : "chart"; }
 function showTab(t) {
-  const tm = t === "timing";
-  $("tab-chart").hidden = tm; $("tab-timing").hidden = !tm;
-  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === (tm ? "timing" : "chart")));
-  if (!tm && chart) requestAnimationFrame(() => { range(); });
+  ["chart", "deals", "timing"].forEach(k => { $("tab-" + k).hidden = k !== t; });
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  if (t === "chart" && chart) requestAnimationFrame(() => { range(); });
+  if (t === "deals") dealsShow();
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
-  const t = b.dataset.tab; history.replaceState(null, "", location.search + (t === "timing" ? "#timing" : "")); showTab(t); window.scrollTo(0, 0); });
-window.addEventListener("hashchange", () => showTab(location.hash === "#timing" ? "timing" : "chart"));
-showTab(location.hash === "#timing" ? "timing" : "chart");
+  const t = b.dataset.tab; history.replaceState(null, "", location.search + (t === "chart" ? "" : "#" + t)); showTab(t); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => showTab(tabOf(location.hash)));
 
 // 매수 타점 «지금 상태»: macro.json 기준금리로 매번 계산(R3 = 직전 365일 인하 없던 상태의 인하)
 function timingNow() {
@@ -568,9 +638,314 @@ function timingNow() {
   }
   $("tnow").innerHTML = h; $("tnow").className = on ? "on" : ""; $("tabnow").textContent = tab;
 }
-fetch("macro.json?v=202612070940").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); }).catch(() => {});
+fetch("macro.json?v=202612071412d12141401").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); dRedraw(); }).catch(() => {});
 try { mkChart(); setKind(S.k).catch(e => { $("lg").innerHTML = "<span class='err'>데이터를 못 읽었습니다: " + e.message + "</span>"; }); }
 catch (e) { $("lg").innerHTML = "<span class='err'>차트를 못 그렸습니다: " + e.message + "</span>"; }
+
+// ===== 🏢 단지 실거래 탭 (2026-12-14 사용자 14826, deals_page.py) =====
+// var로 둔다: 탭·주소 함수가 이 코드보다 먼저 불려도 TDZ 오류가 나지 않게
+var DS = {c: P.get("c") || localStorage.getItem("apt_c") || "", ty: P.get("ty") || "", rg: +(P.get("drg") || 0),
+          log: P.get("dlog") === "1", ma: P.get("dma") !== "0", ov: P.has("dov") ? P.get("dov") : "z", tp: P.get("dtp") !== "0"};
+var DI = null, DCX = null, DDL = null, DLIST = [], DCD = [], DMAS = [], DOV = {}, DSEL = null, DCACHE = {}, RT = null;
+var dch = null, dcs = null, dvs = null, dmas = [], dzs = null, dgs = null, dss = null, dReady = false, DASOFM = 0, DPROV = 0;
+var PY_M2 = 400 / 121;   // 1평 = 3.3058㎡
+var ZONES = ["동남권", "동북권", "서북권", "서남권", "도심권"];
+
+function dYm(m) { const s = String(m); return s.slice(0, 4) + "-" + s.slice(4) + "-01"; }
+function dLab(m) { const s = String(m); return s.slice(0, 4) + "년 " + (+s.slice(4)) + "월"; }
+function dShort(m) { const s = String(m); return s.slice(0, 4) + "." + (+s.slice(4)); }
+function dNext(m) { return m % 100 === 12 ? m + 89 : m + 1; }
+function dAdd(m, k) { let y = Math.floor(m / 100), mo = m % 100 + k; while (mo > 12) { mo -= 12; y++; } while (mo < 1) { mo += 12; y--; } return y * 100 + mo; }
+function dMed(a) { const s = a.slice().sort((x, y) => x - y), n = s.length; return !n ? null : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+function dAll() { return DS.ty === "all"; }
+function dPy(d) { return d[3] / (d[1] / 100 / PY_M2); }                  // 만원 / 전용 3.3㎡
+function dVal(d) { return dAll() ? dPy(d) : d[3] / 10000; }               // 억 또는 평당 만원
+function dFmt(v, unit) {
+  if (v == null || isNaN(v)) return "–";
+  return dAll() ? Math.round(v).toLocaleString("ko-KR") + (unit ? "만" : "") : v.toFixed(2) + (unit ? "억" : "");
+}
+function dDate(ymd) { const s = String(ymd); return s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6); }
+function dAxis(p) { return p < 0 ? "" : dFmt(p); }   // 아래 거래량 칸 자리까지 이어지는 음수 눈금은 숨긴다
+
+async function dIndex() {
+  if (!DI) {
+    const r = await fetch("deals_index.json?v=202612071412d12141401");
+    if (!r.ok) throw new Error("deals_index.json " + r.status);
+    const j = await r.json(); j.by = {}; j.cx.forEach(c => { j.by[c.seq] = c; });
+    const a = j.asof; DASOFM = +(a.slice(0, 4) + a.slice(5, 7)); DPROV = dAdd(DASOFM, -1);
+    DI = j;
+  }
+  return DI;
+}
+async function dDeals(seq) {
+  if (!DCACHE[seq]) {
+    const r = await fetch("deals/" + seq + ".json?v=202612071412d12141401");
+    if (!r.ok) throw new Error("deals/" + seq + ".json " + r.status);
+    const d = (await r.json()).d;
+    // 신고가: 같은 평형 안에서 그때까지 최고가를 넘은 거래(앞선 거래 5건 이상)
+    const mx = {}, cnt = {};
+    d.forEach(x => { const k = x[4]; if ((cnt[k] || 0) >= 5 && x[3] > mx[k]) x.nh = true; mx[k] = Math.max(mx[k] || 0, x[3]); cnt[k] = (cnt[k] || 0) + 1; });
+    DCACHE[seq] = d;
+  }
+  return DCACHE[seq];
+}
+
+function dSorted() {
+  return DI.cx.slice().sort((a, b) => ZONES.indexOf(a.zone) - ZONES.indexOf(b.zone) || (a.extra ? 1 : 0) - (b.extra ? 1 : 0) || a.rank_zone - b.rank_zone);
+}
+function dZones() {
+  $("dzones").innerHTML = ZONES.map(z => "<div class='bar'><span class='lab'>" + z + "</span>" +
+    dSorted().filter(c => c.zone === z).map(c => "<button class='chip' data-dc='" + c.seq + "' title='" + c.gu + " " + c.dong + " · 10년 거래 " +
+      c.n10.toLocaleString("ko-KR") + "건'>" + c.label + (c.extra ? "<span class='zl'>지표</span>" : "") + "</button>").join("") + "</div>").join("");
+  document.querySelectorAll("[data-dc]").forEach(b => b.onclick = () => dPick(b.dataset.dc));
+}
+function dList() {
+  const pc = x => x == null ? "–" : (x * 100).toFixed(1) + "%";
+  let h = "<tr><th>권역</th><th>단지</th><th>구·동</th><th>준공</th><th>세대</th><th>10년 거래</th><th>서울 순위</th><th>연 회전율</th><th>서울 닮음</th></tr>";
+  dSorted().forEach(c => {
+    h += "<tr class='pick" + (DCX && c.seq === DCX.seq ? " sel" : "") + "' data-dc='" + c.seq + "'><td>" + c.zone + "</td><td>" + c.label + (c.extra ? "<span class='zl'>지표</span>" : "") +
+      "</td><td>" + c.gu + " " + c.dong + "</td><td>" + c.built + "</td><td>" + (c.hh ? c.hh.toLocaleString("ko-KR") : "–") + "</td><td>" + c.n10.toLocaleString("ko-KR") +
+      "</td><td>" + c.rank_seoul + "위</td><td>" + pc(c.turnover) + "</td><td>" + (c.corr ? c.corr.corr.toFixed(2) : "–") + "</td></tr>";
+  });
+  $("dlist").innerHTML = h;
+  $("dlist").querySelectorAll("tr.pick").forEach(tr => tr.onclick = () => { dPick(tr.dataset.dc); window.scrollTo({top: 0, behavior: "smooth"}); });
+}
+function dTypes() {
+  const c = DCX, tot = c.n;
+  let ts = c.types.filter(([a, n]) => n >= 30 && n / tot >= 0.04).slice(0, 5);
+  if (!ts.length) ts = c.types.slice(0, 1);
+  // «전 평형 평당가» 봉은 12/14 시안에서 뺐다: 한 달 거래가 몇 건뿐이라 큰 평형 한 건만 있어도 평당가가 −34%처럼 튄다(평형 섞임)
+  if (!c.types.some(([a]) => String(a) === DS.ty)) DS.ty = String(ts[0][0]);
+  if (!ts.some(([a]) => String(a) === DS.ty)) ts = ts.concat(c.types.filter(([a]) => String(a) === DS.ty));
+  const el = $("dtypes"); el.querySelectorAll("button").forEach(b => b.remove());
+  ts.forEach(([a, n]) => { const b = document.createElement("button"); b.className = "chip"; b.dataset.dty = a; b.textContent = a + "㎡";
+    b.title = n.toLocaleString("ko-KR") + "건"; b.onclick = () => { DS.ty = String(a); DSEL = null; dRender(); }; el.appendChild(b); });
+}
+
+function dBuild() {
+  DLIST = dAll() ? DDL : DDL.filter(d => String(d[4]) === DS.ty);
+  const by = new Map();
+  DLIST.forEach(d => { const m = Math.floor(d[0] / 100); if (!by.has(m)) by.set(m, []); by.get(m).push(d); });
+  const ks = [...by.keys()].sort((a, b) => a - b);
+  DCD = [];
+  if (!ks.length) return;
+  const end = Math.max(ks[ks.length - 1], +DI.data_to);
+  let prev = null;
+  for (let m = ks[0]; m <= end; m = dNext(m)) {
+    const a = by.get(m), t = dYm(m);
+    if (!a) { DCD.push({time: t, m, n: 0}); continue; }
+    const vs = a.map(dVal), c = dMed(vs), o = prev == null ? c : prev, hi = Math.max(...vs), lo = Math.min(...vs);
+    DCD.push({time: t, m, n: a.length, open: o, close: c, high: Math.max(o, c, hi), low: Math.min(o, c, lo), hi, lo, pct: (c / o - 1) * 100, deals: a});
+    prev = c;
+  }
+  // 3개월 중앙값: 그 달 포함 최근 3개월 거래 전부의 중앙값
+  DCD.forEach((x, i) => {
+    const pool = [];
+    for (let k = Math.max(0, i - 2); k <= i; k++) if (DCD[k].n) DCD[k].deals.forEach(d => pool.push(dVal(d)));
+    x.r3 = pool.length ? dMed(pool) : null; x.r3n = pool.length;
+  });
+}
+
+function dMk() {
+  dch = LightweightCharts.createChart($("dchart"), {autoSize: true, layout: {background: {color: "transparent"}, textColor: css("--sub"), fontSize: 11},
+    grid: {vertLines: {color: css("--grid")}, horzLines: {color: css("--grid")}}, rightPriceScale: {borderColor: css("--line"), minimumWidth: 64, scaleMargins: {top: .06, bottom: .24}},
+    timeScale: {borderColor: css("--line")}, crosshair: {mode: 0}, localization: {locale: "ko-KR", priceFormatter: dAxis}});
+  dcs = dch.addCandlestickSeries({upColor: css("--up"), downColor: css("--dn"), borderVisible: false, wickUpColor: css("--up"), wickDownColor: css("--dn"), priceLineVisible: false});
+  dvs = dch.addHistogramSeries({priceScaleId: "vol", priceFormat: {type: "volume"}, priceLineVisible: false, lastValueVisible: false});
+  dch.priceScale("vol").applyOptions({scaleMargins: {top: .82, bottom: 0}, visible: false});
+  dmas = ["--m1", "--m2", "--m3"].map(c => dch.addLineSeries({color: css(c), lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false}));
+  const ln = c => dch.addLineSeries({color: css(c), lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false});
+  dzs = ln("--x2"); dgs = ln("--x4"); dss = ln("--x3");
+  dch.subscribeCrosshairMove(p => dLegend(p && p.time ? p.time : null));
+  dch.subscribeClick(p => {
+    if (!p || !p.time) return;
+    const x = DCD.find(c => c.time === p.time);
+    if (x && x.n) { DSEL = x.m; dTable(); }
+  });
+}
+
+function dFirstCuts() {
+  const out = []; if (!MX) return out;
+  let lastCut = null, prev = null;
+  MX.base.forEach(([t, v]) => { if (prev != null && v < prev) { if (!lastCut || (new Date(t) - new Date(lastCut)) / 864e5 > 365) out.push(t); lastCut = t; } prev = v; });
+  return out;
+}
+
+function dDraw() {
+  if (!dch) return;
+  const fl = css("--flat");
+  dch.applyOptions({localization: {locale: "ko-KR", priceFormatter: dAxis}});
+  dcs.setData(DCD.map(c => {
+    if (!c.n) return {time: c.time};
+    const b = {time: c.time, open: c.open, high: c.high, low: c.low, close: c.close};
+    if (Math.abs(c.pct) < 0.0005) { b.color = fl; b.wickColor = fl; }
+    return b;
+  }));
+  dvs.setData(DCD.map(c => c.n ? {time: c.time, value: c.n, color: (c.m >= DPROV ? css("--prov") : fl) + "99"} : {time: c.time}));
+  const real = DCD.filter(c => c.n);
+  DMAS = [6, 12, 36].map(n => {
+    const out = []; let s = 0;
+    for (let i = 0; i < real.length; i++) { s += real[i].close; if (i >= n) s -= real[i - n].close; if (i >= n - 1) out.push({time: real[i].time, value: s / n}); }
+    return out;
+  });
+  dmas.forEach((m, j) => m.setData(DS.ma ? DMAS[j] : []));
+  const mk = [], last = real[real.length - 1];
+  if (last && last.m >= DPROV) mk.push({time: last.time, position: "aboveBar", color: css("--prov"), shape: "circle", text: "집계 중"});
+  if (DS.tp) dFirstCuts().forEach(t => {
+    const cm = +(t.slice(0, 4) + t.slice(5, 7)), c = real.find(x => x.m >= cm);
+    if (c) mk.push({time: c.time, position: "belowBar", color: css("--up"), shape: "arrowUp", text: "첫 인하"});
+  });
+  mk.sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0);
+  dcs.setMarkers(mk);
+  dch.priceScale("right").applyOptions({mode: DS.log ? 1 : 0});
+  dOverlay();
+  dRange();
+  dLegend(null);
+}
+
+function dRange() {
+  if (!dch || !DCD.length) return;
+  if (!DS.rg) { dch.timeScale().setVisibleLogicalRange({from: -.5, to: DCD.length + 3}); return; }
+  const st = dAdd(DCD[DCD.length - 1].m, -12 * DS.rg);
+  let i = DCD.findIndex(c => c.m >= st); if (i < 0) i = 0;
+  dch.timeScale().setVisibleLogicalRange({from: i - .5, to: DCD.length + 3});
+}
+
+// 부동산원 실거래가격지수(rtidx.json ← deals_data.py --rtidx): 월 = 서울·5개 권역, 분기 = 25개 구(분기 마지막 달에 붙임)
+async function dRt() {
+  if (!RT) {
+    const r = await fetch("rtidx.json?v=202612071412d12141401");
+    if (!r.ok) throw new Error("rtidx.json " + r.status);
+    const j = await r.json(), mm = {}, qm = {};
+    Object.keys(j.m).forEach(k => { const o = {}; let m = +j.m0; j.m[k].forEach(v => { if (v != null) o[m] = v; m = dNext(m); }); mm[k] = o; });
+    Object.keys(j.q).forEach(k => { const o = {}; let y = +j.q0.slice(0, 4), q = +j.q0.slice(5);
+      j.q[k].forEach(v => { if (v != null) o[y * 100 + q * 3] = v; if (++q > 4) { q = 1; y++; } }); qm[k] = o; });
+    j.mm = mm; j.qm = qm; j.mEnd = +j.m_to; j.qEnd = +j.q_to.slice(0, 4) * 100 + +j.q_to.slice(5) * 3;
+    RT = j;
+  }
+  return RT;
+}
+function dOverlay() {
+  DOV = {}; [dzs, dgs, dss].forEach(s => s.setData([])); $("dcmp").textContent = "";
+  if (!RT) { dRt().then(() => { dOverlay(); dLegend(null); }).catch(e => { $("dcmp").textContent = "실거래가격지수를 못 읽었습니다: " + e.message; }); return; }
+  if (!DCD.length) return;
+  const zi = RT.mm[DCX.zone], gi = RT.qm[DCX.gu], si = RT.mm["서울"];
+  if (!zi || !gi || !si) return;
+  const end = DCD[DCD.length - 1].m, st = DS.rg ? dAdd(end, -12 * DS.rg) : DCD[0].m;
+  // 기준 = 기간 시작 뒤 첫 분기말 달(단지 3개월 중앙값·세 지수가 다 있는 달), 끝 = 지수 마지막 분기말 달까지 중 같은 조건
+  const ok = c => c.m % 100 % 3 === 0 && c.r3 != null && zi[c.m] != null && gi[c.m] != null && si[c.m] != null;
+  const a = DCD.find(c => c.m >= st && ok(c)), z = [...DCD].reverse().find(c => c.m <= Math.min(RT.mEnd, RT.qEnd) && ok(c));
+  if (!a || !z || z.m <= a.m) return;
+  DOV = {a, z: zi, g: gi, s: si};
+  const line = ix => DCD.filter(c => ix[c.m] != null).map(c => ({time: c.time, value: a.r3 * ix[c.m] / ix[a.m]}));
+  if (DS.ov.includes("z")) dzs.setData(line(zi));
+  if (DS.ov.includes("g")) dgs.setData(line(gi));
+  if (DS.ov.includes("s")) dss.setData(line(si));
+  const pc = x => "<b class='" + cls(x) + "'>" + (x > 0 ? "+" : "") + x.toFixed(1) + "%</b>";
+  $("dcmp").innerHTML = "기간 비교 " + dShort(a.m) + " → " + dShort(z.m) + "(지수 마지막 분기까지, 단지는 3개월 중앙값): 이 단지 " + pc((z.r3 / a.r3 - 1) * 100) +
+    " · " + DCX.zone + " " + pc((zi[z.m] / zi[a.m] - 1) * 100) + " · " + DCX.gu + " " + pc((gi[z.m] / gi[a.m] - 1) * 100) +
+    " · 서울 " + pc((si[z.m] / si[a.m] - 1) * 100) + " <span style='white-space:nowrap'>(부동산원 실거래가격지수, " + RT.m_to.slice(0, 4) + "년 " + (+RT.m_to.slice(4)) + "월까지 발표)</span>";
+}
+
+function dLegend(t) {
+  const c = t ? DCD.find(x => x.time === t) : [...DCD].reverse().find(x => x.n);
+  if (!c) { $("dlg").innerHTML = "&nbsp;"; return; }
+  let h = "<b>" + dLab(c.m) + "</b>";
+  h += c.n ? " · " + c.n + "건 · 중앙값 <b>" + dFmt(c.close, 1) + "</b> <span class='" + cls(c.pct) + "'>" + f2(c.pct) + "%</span> · 최저 " + dFmt(c.lo) + " · 최고 " + dFmt(c.hi)
+           : " · 거래 없음";
+  if (c.m >= DPROV) h += " <span style='color:var(--prov)'>집계 중</span>";
+  if (DS.ma) [6, 12, 36].forEach((n, j) => {
+    const m = DMAS[j] && DMAS[j].find(x => x.time === c.time);
+    if (m) h += "<span class='ma'><i style='background:" + css(["--m1", "--m2", "--m3"][j]) + "'></i>" + ["6개월", "1년", "3년"][j] + " " + dFmt(m.value) + "</span>";
+  });
+  if (DOV.a) [["z", DOV.z, "--x2", DCX.zone + " 지수"], ["g", DOV.g, "--x4", DCX.gu + " 지수"], ["s", DOV.s, "--x3", "서울 지수"]].forEach(([k, ix, col, nm]) => {
+    if (DS.ov.includes(k) && ix[c.m] != null) h += "<span class='ma'><i style='background:" + css(col) + "'></i>" + nm + " " + dFmt(DOV.a.r3 * ix[c.m] / ix[DOV.a.m]) + "</span>";
+  });
+  $("dlg").innerHTML = h;
+}
+
+function dStats() {
+  const c = DCX;
+  $("dname").innerHTML = c.label + " · " + c.gu + " " + c.dong + " · " + c.built + "년 준공" + (c.hh ? " · " + c.hh.toLocaleString("ko-KR") + "세대" : "") +
+    " · <b>" + (dAll() ? "전 평형 평당가" : "전용 " + DS.ty + "㎡") + "</b>";
+  if (!DCD.length) { $("dnow").innerHTML = "–"; $("dminis").innerHTML = ""; $("dnote").textContent = "이 평형 거래가 없습니다."; return; }
+  const i = DCD.length - 1, now = DCD[i].r3 != null ? DCD[i] : null, y1 = i >= 12 ? DCD[i - 12] : null;
+  $("dnow").innerHTML = now ? dFmt(now.r3, 1) + "<i class='fl'>최근 3개월 중앙값 · " + now.r3n + "건</i>" : "–<i class='fl'>최근 3개월 거래 없음</i>";
+  const r1 = now && y1 && y1.r3 != null ? (now.r3 / y1.r3 - 1) * 100 : null;
+  let pk = null; DCD.forEach(x => { if (x.r3 != null && (!pk || x.r3 >= pk.r3)) pk = x; });
+  const dd = now && pk ? (now.r3 / pk.r3 - 1) * 100 : null;
+  let hd = null; DLIST.forEach(d => { if (!hd || dVal(d) > dVal(hd)) hd = d; });
+  const n12 = DDL.filter(d => d[0] >= dAdd(DASOFM, -11) * 100).length;
+  const mini = (k, v, sub) => "<div class='mini'><span>" + k + "</span><b class='" + cls(v) + "'>" + f2(v) + "%</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
+  const mtxt = (k, v, sub) => "<div class='mini'><span>" + k + "</span><b>" + v + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
+  $("dminis").innerHTML = mini("1년 전 대비", r1, y1 && y1.r3 != null ? "그때 " + dFmt(y1.r3, 1) : "") +
+    mini("전고점 대비", dd == null ? null : Math.abs(dd) < 0.005 ? 0 : dd, pk ? "고점 " + dShort(pk.m) + " " + dFmt(pk.r3, 1) : "") +
+    (hd ? mtxt("최고 거래", dFmt(dVal(hd), 1), dDate(hd[0]) + " · " + (hd[2] ? hd[2] + "층" : "층 –")) : "") +
+    mtxt("최근 12개월 거래", n12.toLocaleString("ko-KR") + "건", c.hh ? "전 평형 · 세대의 " + (n12 / c.hh * 100).toFixed(1) + "%" : "전 평형");
+  $("dnote").innerHTML = "국토부 " + DI.data_to.slice(0, 4) + "년 " + (+DI.data_to.slice(4)) + "월 신고분까지 · 이 평형 거래 " + DLIST.length.toLocaleString("ko-KR") + "건(" +
+    dDate(DLIST[0][0]).slice(0, 7) + "부터) · 국토부 단지 이름 «" + c.nm_rtms + "»" + (c.hh_note ? " · " + c.hh_note : "");
+}
+
+function dTable() {
+  let rows, title;
+  if (DSEL) { rows = DLIST.filter(d => Math.floor(d[0] / 100) === DSEL).slice().reverse(); title = dLab(DSEL) + " 거래 " + rows.length + "건"; }
+  else { rows = DLIST.slice(-20).reverse(); title = "최근 거래 " + rows.length + "건"; }
+  $("dtt").innerHTML = title + "<small>" + (dAll() ? "전 평형" : "전용 " + DS.ty + "㎡") + "</small>" + (DSEL ? "<button class='lnk' id='dback'>최근 거래로</button>" : "");
+  $("dtab").innerHTML = "<tr><th>계약일</th><th>전용</th><th>층</th><th>가격</th><th>평당가</th><th></th></tr>" +
+    rows.map(d => "<tr><td>" + dDate(d[0]) + "</td><td>" + (d[1] / 100).toFixed(2) + "</td><td>" + (d[2] || "–") + "</td><td>" + (d[3] / 10000).toFixed(2) +
+      "</td><td>" + Math.round(dPy(d)).toLocaleString("ko-KR") + "</td><td class='nh'>" + (d.nh ? "신고가" : "") + "</td></tr>").join("");
+  const b = $("dback"); if (b) b.onclick = () => { DSEL = null; dTable(); };
+}
+
+function dPressed() {
+  document.querySelectorAll("[data-dc]").forEach(b => { if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", DCX && b.dataset.dc === DCX.seq); });
+  document.querySelectorAll("#dlist tr.pick").forEach(tr => tr.classList.toggle("sel", !!DCX && tr.dataset.dc === DCX.seq));
+  document.querySelectorAll("[data-dty]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dty === DS.ty));
+  document.querySelectorAll("[data-drg]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.drg === DS.rg));
+  document.querySelectorAll("[data-dov]").forEach(b => b.setAttribute("aria-pressed", DS.ov.includes(b.dataset.dov)));
+  $("dlogb").setAttribute("aria-pressed", DS.log); $("dmab").setAttribute("aria-pressed", DS.ma); $("dtpb").setAttribute("aria-pressed", DS.tp);
+}
+
+function dRender() { dBuild(); dPressed(); dStats(); dDraw(); dTable(); url(); }
+function dRedraw() { if (DCX && dch) dDraw(); }
+
+async function dPick(seq) {
+  if (!DI.by[seq]) seq = DI.cx.slice().sort((a, b) => a.rank_seoul - b.rank_seoul)[0].seq;
+  DS.c = seq; DCX = DI.by[seq]; DSEL = null;
+  try { DDL = await dDeals(seq); }
+  catch (e) { $("dlg").innerHTML = "<span class='err'>거래를 못 읽었습니다: " + e.message + "</span>"; return; }
+  dTypes();
+  dRender();
+  localStorage.setItem("apt_c", seq);
+}
+
+function dealsUrl(p) {
+  if (!DI || !DCX) return;
+  p.set("c", DS.c); if (DS.ty) p.set("ty", DS.ty); if (DS.rg) p.set("drg", DS.rg); if (DS.log) p.set("dlog", "1");
+  if (!DS.ma) p.set("dma", "0"); if (DS.ov !== "g") p.set("dov", DS.ov); if (!DS.tp) p.set("dtp", "0");
+}
+
+function dealsShow() {
+  if (dReady) { requestAnimationFrame(() => dRange()); return; }
+  dReady = true;
+  dIndex().then(() => {
+    $("dcnt").textContent = DI.cx.length + "곳";
+    $("drule").textContent = "최근 10년 거래 건수 기준";
+    $("dasof").textContent = DI.asof + " KST";
+    dZones(); dList(); dMk();
+    return dPick(DI.by[DS.c] ? DS.c : "");
+  }).catch(e => { dReady = false; $("dlg").innerHTML = "<span class='err'>단지 목록을 못 읽었습니다: " + e.message + "</span>"; });
+}
+
+document.querySelectorAll("[data-drg]").forEach(b => b.onclick = () => { DS.rg = +b.dataset.drg; dPressed(); dRange(); dOverlay(); dLegend(null); url(); });
+$("dlogb").onclick = () => { DS.log = !DS.log; dRender(); };
+$("dmab").onclick = () => { DS.ma = !DS.ma; dRender(); };
+$("dtpb").onclick = () => { DS.tp = !DS.tp; dRender(); };
+document.querySelectorAll("[data-dov]").forEach(b => b.onclick = () => {
+  const k = b.dataset.dov; DS.ov = DS.ov.includes(k) ? DS.ov.replace(k, "") : DS.ov + k; dPressed(); dOverlay(); dLegend(null); url(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (dch) { dch.remove(); dch = null; dMk(); if (DCX) dDraw(); } });
+
+showTab(tabOf(location.hash));
 </script>
 </body>
 </html>
