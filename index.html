@@ -163,7 +163,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600}
 <p><b>캔들 만드는 법</b> 지수는 한 주에 값이 하나라서 주봉은 시가 = 지난주 지수, 종가 = 이번 주 지수입니다(꼬리 없음). 월·분기·연봉은 시가 = 직전 봉 종가, 고가·저가 = 그 기간 주간 지수의 최고·최저, 종가 = 기간 마지막 주 지수입니다. 이동평균은 봉 종가 기준으로 약 6개월·1년·3년 길이(주봉 26·52·156, 월봉 6·12·36, 분기봉 2·4·12, 연봉 3·5)입니다.</p>
 <p><b>속보치</b> 통계자료실 엑셀은 보도 뒤 며칠 늦게 올라옵니다. 그 사이 새 주는 보도자료 붙임 표(시도·수도권·4대광역시)의 주간 변동률과 올해 누계로 지수를 이어 붙이고 주황 «속보»로 표시합니다. 엑셀이 올라오면 정확한 값으로 바뀝니다. 보도자료 표에 없는 지역(강원·충청·호남·영남 시군 등)은 엑셀이 올라올 때 한꺼번에 들어옵니다.</p>
 <p><b>매크로</b> 한국은행 ECOS. 기준금리(바뀐 날짜 그대로, 계단선) · 예금은행 주택담보대출 금리(신규취급액, 월) · M2(평잔·계절조정, 월) · 예금취급기관 가계대출 잔액(월말). M2와 가계대출은 잔액이 늘기만 해서 전년 같은 달 대비 증가율로 그렸습니다. 월 통계는 그 달 값이 봉의 마지막 주 달에 붙습니다(관측 월 기준이라 실제 발표는 1~2달 늦습니다). 같은 칸에 그려져도 원인과 결과를 뜻하지는 않습니다.</p>
-<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-18 09:40 KST.</p>
+<p><b>갱신</b> 매주 목요일 보도 뒤와 금·월요일 아침에 자동으로 다시 받습니다. 마지막 빌드 2026-12-21 09:41 KST.</p>
 </div>
 </section>
 <section id="tab-deals" hidden>
@@ -290,7 +290,7 @@ const cls = x => x == null || isNaN(x) || Math.abs(x) < 0.005 ? "fl" : x > 0 ? "
 
 async function load(k) {
   if (!CACHE[k]) {
-    const r = await fetch("data_" + k + ".json?v=20261214p0940d12180940");
+    const r = await fetch("data_" + k + ".json?v=20261214p0941d12210941");
     if (!r.ok) throw new Error("data_" + k + ".json " + r.status);
     const d = await r.json();
     d.r.forEach(x => {
@@ -640,7 +640,7 @@ function timingNow() {
   }
   $("tnow").innerHTML = h; $("tnow").className = on ? "on" : ""; $("tabnow").textContent = tab;
 }
-fetch("macro.json?v=20261214p0940d12180940").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); dRedraw(); }).catch(() => {});
+fetch("macro.json?v=20261214p0941d12210941").then(r => r.ok ? r.json() : null).then(j => { MX = j; timingNow(); if (MX && R) draw(false); dRedraw(); }).catch(() => {});
 try { mkChart(); setKind(S.k).catch(e => { $("lg").innerHTML = "<span class='err'>데이터를 못 읽었습니다: " + e.message + "</span>"; }); }
 catch (e) { $("lg").innerHTML = "<span class='err'>차트를 못 그렸습니다: " + e.message + "</span>"; }
 
@@ -671,7 +671,7 @@ function dAxis(p) { return p < 0 ? "" : dFmt(p); }   // 아래 거래량 칸 자
 
 async function dIndex() {
   if (!DI) {
-    const r = await fetch("deals_index.json?v=20261214p0940d12180940");
+    const r = await fetch("deals_index.json?v=20261214p0941d12210941");
     if (!r.ok) throw new Error("deals_index.json " + r.status);
     const j = await r.json(); j.by = {}; j.cx.forEach(c => { j.by[c.seq] = c; });
     const a = j.asof; DASOFM = +(a.slice(0, 4) + a.slice(5, 7)); DPROV = dAdd(DASOFM, -1);
@@ -681,7 +681,7 @@ async function dIndex() {
 }
 async function dDeals(seq) {
   if (!DCACHE[seq]) {
-    const r = await fetch("deals/" + seq + ".json?v=20261214p0940d12180940");
+    const r = await fetch("deals/" + seq + ".json?v=20261214p0941d12210941");
     if (!r.ok) throw new Error("deals/" + seq + ".json " + r.status);
     const d = (await r.json()).d;
     // 신고가: 같은 평형 안에서 그때까지 최고가를 넘은 거래(앞선 거래 5건 이상). 제외 거래(d[5] 1 비정상 저가 · 2 직거래)는 안 셈
@@ -817,7 +817,7 @@ function dRange() {
 // 부동산원 실거래가격지수(rtidx.json ← deals_data.py --rtidx): 월 = 서울·5개 권역, 분기 = 25개 구(분기 마지막 달에 붙임)
 async function dRt() {
   if (!RT) {
-    const r = await fetch("rtidx.json?v=20261214p0940d12180940");
+    const r = await fetch("rtidx.json?v=20261214p0941d12210941");
     if (!r.ok) throw new Error("rtidx.json " + r.status);
     const j = await r.json(), mm = {}, qm = {};
     Object.keys(j.m).forEach(k => { const o = {}; let m = +j.m0; j.m[k].forEach(v => { if (v != null) o[m] = v; m = dNext(m); }); mm[k] = o; });
